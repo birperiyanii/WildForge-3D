@@ -19,7 +19,7 @@ This document links every legacy feature family to its 3D implementation area an
 | Feature | 3D destination | Current status | Acceptance evidence still required |
 |---|---|---|---|
 | Seeded height sampling | World generation | In Progress | deterministic automated test |
-| Runtime biome classification and seeded biome-specific trees, stone deposits and forage | World generation and interaction | In Progress | Unity compile, deterministic placement, biome distribution, harvesting/consumption, chunk unload/reload and mobile performance tests |
+| Runtime biome classification, seeded biome-specific resources and saved depletion state | World generation, interaction and persistence | In Progress | Unity compile, deterministic placement, harvesting/consumption, save/load depletion, chunk reload and mobile performance tests |
 | Terrain mesh chunk creation | World runtime | In Progress | scene/play-mode test and seam test |
 | Bounded chunk streaming | Streaming | In Progress | travel/unload/reload test, profiling |
 | CharacterController movement | Player | In Progress | collision, slopes, mobile device test |
