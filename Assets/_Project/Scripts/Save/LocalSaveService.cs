@@ -3,6 +3,7 @@ using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 using WildForge.Items;
+using WildForge.Crafting;
 using WildForge.Survival;
 using WildForge.World;
 
@@ -11,7 +12,7 @@ namespace WildForge.Save
     [Serializable]
     public sealed class PlayerSaveData
     {
-        public int schemaVersion = 6;
+        public int schemaVersion = 7;
         public string worldId = "default-world";
         public Vector3 playerPosition;
         public InventorySnapshot inventory;
@@ -20,11 +21,12 @@ namespace WildForge.Save
         public int worldSeed;
         public List<string> depletedWorldResources = new List<string>();
         public List<ResourceRegrowSnapshot> resourceRegrowth = new List<ResourceRegrowSnapshot>();
+        public CraftingSnapshot crafting;
     }
 
     public static class LocalSaveService
     {
-        private const int CurrentSchemaVersion = 6;
+        private const int CurrentSchemaVersion = 7;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
         private static string BackupPath => SavePath + ".bak";
         private static string TemporaryPath => SavePath + ".tmp";
@@ -44,7 +46,8 @@ namespace WildForge.Save
                     worldClock = clock != null ? clock.Capture() : null,
                     worldSeed = streamer != null ? streamer.worldSeed : 0,
                     depletedWorldResources = streamer != null ? streamer.CaptureDepletedResources() : new List<string>(),
-                    resourceRegrowth = streamer != null ? streamer.CaptureResourceRegrowth() : new List<ResourceRegrowSnapshot>()
+                    resourceRegrowth = streamer != null ? streamer.CaptureResourceRegrowth() : new List<ResourceRegrowSnapshot>(),
+                    crafting = player.GetComponent<PlayerCrafting>() != null ? player.GetComponent<PlayerCrafting>().Capture() : null
                 };
                 File.WriteAllText(TemporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
@@ -88,6 +91,8 @@ namespace WildForge.Save
 
                     player.position = data.playerPosition;
                     inventory.Restore(data.inventory);
+                    var crafting = player.GetComponent<PlayerCrafting>();
+                    if (crafting != null) crafting.Restore(data.crafting);
                     if (vitals != null) vitals.Restore(data.survival);
                     if (clock != null) clock.Restore(data.worldClock);
                     if (streamer != null)
