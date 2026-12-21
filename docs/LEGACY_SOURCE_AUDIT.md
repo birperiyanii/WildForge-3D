@@ -1,0 +1,39 @@
+# Legacy source audit and 3D port record
+
+## Immutable source of truth
+
+- Repository: https://github.com/birperiyanii/WildForge-Survival
+- Release: `v1.0.0.3.3`
+- Commit: `efdcecf6572859d8bebf38c6f2b4e0776531435b`
+- Linked as a Git submodule at `Assets/_LegacySource`.
+- Unity CI checks out recursive submodules so the original art library is present during import/build.
+
+The legacy Python/Kivy runtime is reference material only. Gameplay rules, data and content are being ported to Unity C#; Python modules are not executed by the 3D game.
+
+## Source inventory verified at the pinned commit
+
+- 2,933 tracked files.
+- 2,691 PNG images, 66 audio files and 4 font files.
+- Gameplay modules include biomes, world generation, nature, entities, ecosystem, combat, bosses, inventory, items, recipes, equipment, farming, fishing, underground layers, ores, archaeology, seasons, transport, villages, NPCs, genetics, creative tools, mods, multiplayer and save migration.
+- Automated source tests include core, biome, underground, multiplayer, mod, item-version and save-related suites.
+
+## First C# ports
+
+| Legacy source | 3D destination | Port state |
+|---|---|---|
+| `game/biomes.py` | `BiomeCatalog.cs` | 24 exact surface biome identities, source climate centers, weights, rarity gate, special-biome classification and source palette ported |
+| `game/biomes.py` flora tables | `LegacyBiomeContentCatalog.cs` | Per-biome, per-ground flora probabilities ported for the surface biome set |
+| `game/world.py` natural object placement contract | `WorldStreamer.cs` | Seeded 16×16 per-chunk sampling now uses the source flora table; object identities map to 3D runtime primitives and interaction components |
+| Legacy source assets | `Assets/_LegacySource` | Original art/audio/font library linked by pinned submodule; Unity CI checkout configured to include it |
+
+## Important parity requirements still open
+
+- Source world generation: continent-scale + local height fields, river centerlines, lakes, coasts, spawn safety and biome-revision stability.
+- Natural object lifecycle: exact multi-item drops, tool gates, damage/hit points, stump/log transitions, regrowth timers and chunk-persistent modified state.
+- All five underground layers, biome regions, ore veins, cave portals, mine corridors, elevators, rails, hazards and loot tables.
+- Full item/recipe/equipment catalogs and station-gated timed crafting queues.
+- Combat, creature AI, population/ecology, taming, breeding, genetics, pets and mounts.
+- Farming, fishing, cooking, seasons, weather/world events, NPCs/villages/quests, archaeology, modes, creative editing, mod management and four-player networking.
+- Original sprites/audio/fonts must be mapped into Unity materials, billboards, animation, UI and sound systems; source assets are not themselves finished 3D models.
+
+A port is not considered complete because a source file is linked or a data table exists. Each feature requires a Unity runtime implementation and the corresponding acceptance tests.
