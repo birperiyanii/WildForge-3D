@@ -1,6 +1,6 @@
 # Android APK build
 
-The repository builds an installable ARM64 Android APK with Unity 6.7.1f1.
+The repository is configured to build an installable ARM64 Android APK with Unity 6.7.1f1.
 
 ## One-time Unity Personal license setup
 
@@ -23,13 +23,13 @@ Never commit the .ulf file or Unity account credentials.
 
 ## Build output
 
-The workflow creates:
+On a successful run, the workflow creates:
 
 `build/Android/WildForge-0.1.0.apk`
 
 It verifies that the APK exists and is non-empty, then uploads it as the `WildForge-Android-APK` Actions artifact. The artifact is currently retained for 30 days.
 
-The initial build is an ARM64 debug-signed APK suitable for installation/testing. A production signing keystore and Play Store AAB are separate release tasks.
+The first successful output will be an ARM64 debug-signed APK suitable for installation/testing. A production signing keystore and Play Store AAB are separate release tasks.
 
 ## Build scope
 
