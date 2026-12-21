@@ -44,7 +44,7 @@ This document links every legacy feature family to its 3D implementation area an
 | Twelve crafting station families, queues, timed jobs, refunds, smelting, alloys | Crafting | recipe coverage, station gating, queue cancellation/refund tests | Not Started |
 | Building, roofs, floors, walls, doors, beds, furniture, lighting, traps, mechanisms | Building and mechanisms | 3D placement, collision, snapping, structural validation, persistence | Not Started |
 | Weapons, combat roles, damage types, dodge, block, enemies, bosses, phases and gates | Combat and AI | hit validation, animation/telegraph, loot, progression and co-op scaling | Not Started |
-| Wildlife routines, ecology, breeding, genetics, migration, taming, pets, mounts | Ecology and companion systems | lifecycle simulation, population bounds, taming, mount and persistence tests | Not Started |
+| Wildlife routines, ecology, breeding, genetics, migration, taming, pets, mounts | Ecology and companion systems | lifecycle simulation, population bounds, taming, mount and persistence tests | In Progress (baseline four-species spawner and simple flee/predator behaviors committed; full source ecology remains open) |
 | NPC professions, schedules, stories, relations, quests, trade and settlements | NPC, quest and settlement systems | navigation, schedule, dialogue, economy, defense and save tests | Not Started |
 | Crops, 18-crop baseline, genetics, farming, livestock | Farming | growth/season/soil/water tests, harvest and persistence | Not Started |
 | 17 fish, bait, 20 meals, cooking, food buffs | Fishing and cooking | biome/time/season tables, recipe and effect tests | Not Started |
@@ -64,3 +64,13 @@ This document links every legacy feature family to its 3D implementation area an
 - No row may be marked Accepted until its listed acceptance requirements pass.
 - Any source-to-3D behavior change must be recorded here with rationale and equivalent player-facing capability.
 - Legacy repository, tags, releases and APKs remain unchanged.
+
+
+## 3D wildlife foundation update — 2026-12-21
+
+- Added `WildlifeSystem` to the runtime bootstrap.
+- Added low-poly 3D procedural meshes for rabbit, deer, fox and wolf.
+- Added source-baseline population defaults (16 rabbits, 9 deer, 5 foxes, 4 wolves).
+- Added basic roaming, player-proximity flee behavior for prey, wolf pursuit and timed contact damage.
+- This is a first runtime slice only. It does **not** yet port the complete source ecosystem: species-specific prey hunting, feeding, breeding, genetics, migration, taming, pets, mounts, death/loot, persistence, animation, and biome-aware spawn tables remain open.
+- No Unity Editor compile, automated test, APK build, or physical-device test has been run for this commit. Status therefore remains In Progress.
