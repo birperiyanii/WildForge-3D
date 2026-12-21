@@ -6,19 +6,30 @@ A standalone 3D Unity adaptation of the complete WildForge Survival feature set.
 
 The complete feature and behavior baseline is the immutable legacy tag **WildForge-Survival v1.0.0.3.3**. WildForge 3D preserves and adapts all existing player-facing features; it is not a reduced survival prototype. The new project reimplements them for 3D gameplay, Unity architecture, Android performance, and up to four players.
 
-Read [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md) first. It records the full feature inventory, adaptation rules, multiplayer expansion, and known source limitations.
+Read [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md) and [Feature Traceability](docs/FEATURE_TRACEABILITY.md). The traceability file tracks implementation and acceptance evidence; it does not imply that planned systems are already complete.
 
 ## Project baseline
 
 - **Project version:** 0.1.0 (foundation)
-- **Engine:** Unity 6.7 LTS — Editor `6000.7.0f1`
-- **Rendering:** Universal Render Pipeline (URP) 17.7.0
+- **Engine:** Unity 6.7 LTS — Editor `6000.7.1f1`
+- **Rendering package:** Universal Render Pipeline (URP) 17.7.0
 - **Primary platform:** Android
 - **Language:** C#
 - **Camera:** switchable first-person / third-person
-- **World:** seeded procedural 3D world, chunk streaming, persistent world edits
+- **World:** seeded procedural 3D world, chunk streaming, persistent world edits (full target)
 - **Multiplayer target:** up to 4 players
 - **Single-player:** playable offline
+
+## Current implementation slice
+
+The repository now includes an early runtime scaffold for:
+- seeded procedural height sampling and bounded terrain chunk creation;
+- keyboard/mouse character movement and first/third-person camera switching;
+- simple resource harvesting and stack-based inventory data;
+- versioned local player/inventory JSON save/load;
+- an Editor command that creates a test scene and adds it to Build Settings.
+
+This is engineering foundation code only. It has not yet been imported, compiled, play-tested in Unity, profiled on Android, or built as an APK. Touch controls, production UI, full content catalogues, chunk edit persistence, survival, crafting, AI, and networking are not implemented yet.
 
 ## Important repository boundary
 
@@ -28,20 +39,20 @@ Read [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md) fir
 - Do not copy third-party code/assets without reviewing provenance and licenses.
 - Do not label placeholder systems or design documents as implemented gameplay.
 
-## Development status
+## Opening and preparing the project
 
-The current commit establishes project documentation and the Unity package/editor baseline. It is **not yet a playable game or APK**. Development milestones will be ordered by system dependencies, but the full legacy feature set remains the target.
+1. Install Unity Hub and Unity Editor **6000.7.1f1**.
+2. Include Android Build Support, Android SDK & NDK Tools, and OpenJDK.
+3. Clone this repository and open its root folder in Unity Hub.
+4. Allow Unity Package Manager to resolve packages.
+5. In Unity, run **WildForge → Setup First Test Scene** from the top menu.
+6. For the current keyboard/mouse scaffold, set Active Input Handling to **Both** or **Input Manager (Old)** in Project Settings → Player, then restart the Editor if prompted.
+7. Press Play for an initial Editor smoke test. This is not an Android build validation.
 
 See:
 - [Game Design](docs/GAME_DESIGN.md)
 - [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md)
-
-## Opening the project
-
-1. Install Unity Hub and Unity Editor **6000.7.0f1**.
-2. Include Android Build Support, Android SDK & NDK Tools, and OpenJDK.
-3. Clone this repository and open its root folder in Unity Hub.
-4. Allow Unity Package Manager to resolve packages.
-5. Follow the implementation and setup notes in the docs before creating or modifying scenes.
+- [Feature Traceability](docs/FEATURE_TRACEABILITY.md)
+- [Runtime Foundation Notes](Assets/_Project/Scripts/README.md)
