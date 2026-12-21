@@ -50,7 +50,10 @@ namespace WildForge.Bootstrap
             node.name = label;
             node.transform.position = position;
             node.transform.localScale = label == "Tree" ? new Vector3(0.9f, 2.2f, 0.9f) : Vector3.one * 1.4f;
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var shader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null
+                ? Shader.Find("Standard")
+                : Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
             node.GetComponent<Renderer>().material = new Material(shader) { color = color };
             var harvestable = node.AddComponent<HarvestableNode>();
             harvestable.itemId = itemId;
