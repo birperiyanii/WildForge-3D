@@ -566,7 +566,7 @@ namespace WildForge.World
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-            harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
             crown.transform.position=new Vector3(x,surface+height+.45f,z);
@@ -586,7 +586,7 @@ namespace WildForge.World
             ApplyColor(rock.GetComponent<Renderer>(),color);
             var harvest=rock.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-            harvest.persistentId=resourceId; harvest.worldStreamer=this;
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
         }
 
         private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,string resourceId)
@@ -598,7 +598,7 @@ namespace WildForge.World
             ApplyColor(plant.GetComponent<Renderer>(),color);
             var harvest=plant.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-            harvest.persistentId=resourceId; harvest.worldStreamer=this;
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
         }
 
         private void CreateForage(Transform parent,float x,float z,string label,string itemId,string resourceId)
