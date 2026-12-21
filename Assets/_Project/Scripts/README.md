@@ -1,39 +1,40 @@
 # Runtime foundation
 
-The first implementation slice is a Unity 6.7 URP-oriented code scaffold.
+The first installable prototype slice is being assembled on Unity 6.7.1f1. This is a vertical slice, not the full v1.0.0.3.3 feature migration.
 
-## Included
-- Seeded terrain height sampling using world coordinates.
-- Bounded runtime chunk creation and streaming.
-- CharacterController movement with keyboard/mouse in Editor and an initial Android touch adapter (virtual joystick, look drag, jump, interact and camera toggle).
-- First-/third-person camera toggle.
-- Resource harvesting and a stack-based inventory model.
-- Versioned local player/inventory JSON save and load.
-- Editor menu command for generating the first test scene and adding it to Build Settings.
+## Included in the current source
+- Seeded terrain height sampling in world coordinates and bounded chunk streaming.
+- Keyboard/mouse controls in Editor and Android touch controls (movement joystick, look drag, jump, interact and camera toggle).
+- First-/third-person camera switching with camera obstruction handling.
+- Player capsule, harvestable wood/stone nodes and stack inventory data.
+- Berry and freshwater interactions that restore hunger/thirst.
+- Health, hunger, thirst, energy, temperature and wetness values; movement and jump consume energy.
+- Day/night clock and sun/ambient lighting updates.
+- Random world seed generation, seed persistence, 30-second autosave and backup recovery.
+- In-game prototype HUD for needs, day/time and gathered wood/stone counts.
+- Editor scene setup menu and automated Android ARM64 APK build entry point.
 
 ## Prepare the Editor
 1. Open the repository root in Unity Hub using Editor 6000.7.1f1.
 2. Wait for package resolution and script compilation.
 3. Run WildForge → Setup First Test Scene.
-4. Set Active Input Handling to Both or Input Manager (Old) in Project Settings → Player.
+4. In Project Settings → Player, set Active Input Handling to Both or Input Manager (Old).
 5. Press Play.
 
 ## Development controls
 - WASD: move
 - Mouse: look
-- Space: jump
+- Space: jump (costs energy)
 - V: switch first/third person
-- E: harvest the targeted resource
+- E: interact with a resource or consumable
 - Esc: release mouse cursor
 
 ## Android touch prototype
 - Left side: movement joystick
-- Right side: drag: camera look
-- Right action cluster: jump, use/harvest, camera toggle
+- Right side: drag to look
+- Right action cluster: jump, use/interact, camera toggle
 
-The current touch controls are a functional prototype overlay, not the final production HUD.
+The touch overlay and OnGUI HUD are functional prototype UI, not final production UI. Test on a physical Android device before treating the APK as release-ready.
 
 ## Current limitations
-This is not yet a verified APK or finished playable build. The current input adapter uses Unity's legacy Input API and keyboard/mouse only. The current runtime bootstrap uses temporary primitive geometry for the player and resource nodes.
-
-Touch controls, authored production scenes/prefabs, production materials, inventory UI, bag-specific storage, complete item catalogues, chunk edit persistence, full survival/crafting/combat/ecology/NPC systems, content mods, and multiplayer are not implemented in this slice. They remain in the full feature scope register.
+The Unity project has not yet passed a Unity Editor import/compile, APK build, installation or device play-test. The current world is a single procedural terrain style with temporary primitive meshes. The source v1.0.0.3.3 migration remains the full target: production inventory/bag storage, all item catalogues, biome families, chunk edit persistence, crafting, construction, combat, wildlife, NPCs, farming, archaeology, modes, content mods and four-player networking are still to be implemented in later milestones.
