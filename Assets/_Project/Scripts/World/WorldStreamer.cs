@@ -508,20 +508,20 @@ namespace WildForge.World
             if (IsResourceDepleted(resourceId)) return;
             switch (kind)
             {
-                case "tree": CreateTree(parent,x,z,"Ağaç","wood",4,6,new Color(.30f,.19f,.10f),new Color(.18f,.42f,.16f),random,resourceId); return;
-                case "oak": CreateTree(parent,x,z,"Meşe","wood",6,9,new Color(.28f,.18f,.09f),new Color(.16f,.34f,.12f),random,resourceId); return;
-                case "beech": CreateTree(parent,x,z,"Kayın","wood",5,7,new Color(.34f,.24f,.15f),new Color(.30f,.48f,.20f),random,resourceId); return;
-                case "maple_red": CreateTree(parent,x,z,"Kızıl Akçaağaç","wood",4,6,new Color(.34f,.22f,.12f),new Color(.72f,.18f,.08f),random,resourceId); return;
-                case "maple_orange": CreateTree(parent,x,z,"Turuncu Akçaağaç","wood",4,6,new Color(.34f,.22f,.12f),new Color(.82f,.38f,.08f),random,resourceId); return;
-                case "birch_yellow": CreateTree(parent,x,z,"Sarı Huş","wood",3,5,new Color(.78f,.75f,.62f),new Color(.60f,.68f,.28f),random,resourceId); return;
-                case "pine_snow": CreateTree(parent,x,z,"Karlı Ladin","wood",5,7,new Color(.34f,.30f,.24f),new Color(.20f,.38f,.34f),random,resourceId); return;
-                case "fir_snow": CreateTree(parent,x,z,"Karlı Köknar","wood",5,8,new Color(.34f,.30f,.24f),new Color(.16f,.32f,.28f),random,resourceId); return;
-                case "swamp_tree": CreateTree(parent,x,z,"Bataklık Ağacı","wood",4,6,new Color(.20f,.22f,.13f),new Color(.24f,.34f,.17f),random,resourceId); return;
-                case "jungle_tree": CreateTree(parent,x,z,"Tropikal Ağaç","wood",6,9,new Color(.30f,.20f,.10f),new Color(.08f,.35f,.13f),random,resourceId); return;
-                case "palm": CreateTree(parent,x,z,"Palmiye","wood",3,6,new Color(.48f,.34f,.17f),new Color(.18f,.43f,.20f),random,resourceId); return;
-                case "banana_tree": CreateTree(parent,x,z,"Muz Ağacı","banana",2,4,new Color(.42f,.30f,.15f),new Color(.28f,.48f,.14f),random,resourceId); return;
-                case "dead_tree": CreateTree(parent,x,z,"Kuru Ağaç","wood",3,4,new Color(.18f,.16f,.14f),new Color(.24f,.20f,.16f),random,resourceId); return;
-                case "giant_mushroom": CreateTree(parent,x,z,"Dev Mantar","mushroom",3,6,new Color(.46f,.24f,.28f),new Color(.68f,.30f,.42f),random,resourceId); return;
+                case "tree": CreateTree(parent,x,z,"Ağaç",kind,"wood",4,6,new Color(.30f,.19f,.10f),new Color(.18f,.42f,.16f),random,resourceId); return;
+                case "oak": CreateTree(parent,x,z,"Meşe",kind,"wood",6,9,new Color(.28f,.18f,.09f),new Color(.16f,.34f,.12f),random,resourceId); return;
+                case "beech": CreateTree(parent,x,z,"Kayın",kind,"wood",5,7,new Color(.34f,.24f,.15f),new Color(.30f,.48f,.20f),random,resourceId); return;
+                case "maple_red": CreateTree(parent,x,z,"Kızıl Akçaağaç",kind,"wood",4,6,new Color(.34f,.22f,.12f),new Color(.72f,.18f,.08f),random,resourceId); return;
+                case "maple_orange": CreateTree(parent,x,z,"Turuncu Akçaağaç",kind,"wood",4,6,new Color(.34f,.22f,.12f),new Color(.82f,.38f,.08f),random,resourceId); return;
+                case "birch_yellow": CreateTree(parent,x,z,"Sarı Huş",kind,"wood",3,5,new Color(.78f,.75f,.62f),new Color(.60f,.68f,.28f),random,resourceId); return;
+                case "pine_snow": CreateTree(parent,x,z,"Karlı Ladin",kind,"wood",5,7,new Color(.34f,.30f,.24f),new Color(.20f,.38f,.34f),random,resourceId); return;
+                case "fir_snow": CreateTree(parent,x,z,"Karlı Köknar",kind,"wood",5,8,new Color(.34f,.30f,.24f),new Color(.16f,.32f,.28f),random,resourceId); return;
+                case "swamp_tree": CreateTree(parent,x,z,"Bataklık Ağacı",kind,"wood",4,6,new Color(.20f,.22f,.13f),new Color(.24f,.34f,.17f),random,resourceId); return;
+                case "jungle_tree": CreateTree(parent,x,z,"Tropikal Ağaç",kind,"wood",6,9,new Color(.30f,.20f,.10f),new Color(.08f,.35f,.13f),random,resourceId); return;
+                case "palm": CreateTree(parent,x,z,"Palmiye",kind,"wood",3,6,new Color(.48f,.34f,.17f),new Color(.18f,.43f,.20f),random,resourceId); return;
+                case "banana_tree": CreateTree(parent,x,z,"Muz Ağacı",kind,"banana",2,4,new Color(.42f,.30f,.15f),new Color(.28f,.48f,.14f),random,resourceId); return;
+                case "dead_tree": CreateTree(parent,x,z,"Kuru Ağaç",kind,"wood",3,4,new Color(.18f,.16f,.14f),new Color(.24f,.20f,.16f),random,resourceId); return;
+                case "giant_mushroom": CreateTree(parent,x,z,"Dev Mantar",kind,"mushroom",3,6,new Color(.46f,.24f,.28f),new Color(.68f,.30f,.42f),random,resourceId); return;
                 case "fallen_log": CreateHarvestable(parent,x,z,kind,"wood",3,6,new Color(.28f,.18f,.10f),resourceId); return;
                 case "rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.43f,.44f,.46f),PrimitiveType.Sphere,resourceId); return;
                 case "boulder": CreateRock(parent,x,z,kind,"stone",8,16,new Color(.38f,.39f,.41f),PrimitiveType.Sphere,resourceId); return;
@@ -554,7 +554,7 @@ namespace WildForge.World
             }
         }
 
-        private void CreateTree(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
+        private void CreateTree(Transform parent,float x,float z,string label,string sourceKind,string itemId,int amount,int hits,
             Color trunkColor,Color leafColor,System.Random random,string resourceId)
         {
             var height=Mathf.Lerp(2.4f,4.2f,(float)random.NextDouble());
@@ -566,7 +566,7 @@ namespace WildForge.World
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-            harvest.persistentId=resourceId; harvest.worldStreamer=this;
+            harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
             crown.transform.position=new Vector3(x,surface+height+.45f,z);
@@ -612,7 +612,7 @@ namespace WildForge.World
             var food=bush.AddComponent<ConsumableNode>();
             food.displayName=label; food.nutrition=itemId=="mushroom"?14f:itemId=="toxic_mushroom"?4f:10f;
             food.hydration=itemId=="berry"?4f:itemId=="tropical_fruit"?8f:0f; food.usesRemaining=1;
-            food.persistentId=resourceId; food.worldStreamer=this;
+            food.persistentId=resourceId; food.worldStreamer=this; food.sourceKind=label; food.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
         }
 
         private void CreateDecoration(Transform parent,float x,float z,string label,string resourceId)
