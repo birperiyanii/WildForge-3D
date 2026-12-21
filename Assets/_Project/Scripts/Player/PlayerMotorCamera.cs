@@ -28,7 +28,7 @@ namespace WildForge.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
-            _bodyRenderer = GetComponent<Renderer>();
+            _bodyRenderer = GetComponentInChildren<Renderer>();
             _cameraPivot = new GameObject("CameraPivot").transform;
             _cameraPivot.SetParent(transform, false);
             if (playerCamera == null)
