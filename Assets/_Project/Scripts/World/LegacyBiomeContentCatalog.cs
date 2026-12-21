@@ -7,7 +7,7 @@ namespace WildForge.World
     // Probabilities are per source-world tile, not hand-authored per Unity chunk.
     public enum LegacyGroundType
     {
-        Grass, Forest, Meadow, Leaves, Moss, Snow, Dune, Dry, Mud, Marsh, Jungle,
+        DeepWater, Water, Ice, Lava, Mountain, Cliff, Grass, Forest, Meadow, Leaves, Moss, Snow, Dune, Dry, Mud, Marsh, Jungle,
         Rocky, Sand, Basalt, Ash, Mycelium, AncientFloor
     }
 
