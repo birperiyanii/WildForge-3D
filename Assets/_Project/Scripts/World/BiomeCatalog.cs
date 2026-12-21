@@ -83,9 +83,9 @@ namespace WildForge.World
             switch(id)
             {
                 case SurfaceBiomeId.GreenForest: name="Yeşil Orman"; climate=new Vector3(.50f,.58f,.50f); weight=1.35f; revision=0; color=RGB(74,134,60); break;
-                case SurfaceBiomeId.Meadow: name="Çayır"; climate=new Vector3(.58f,.40f,.46f); color=RGB(122,170,74); break;
-                case SurfaceBiomeId.DenseForest: name="Sık Orman"; climate=new Vector3(.45f,.80f,.52f); color=RGB(34,82,40); break;
-                case SurfaceBiomeId.AutumnForest: name="Sonbahar Ormanı"; climate=new Vector3(.33f,.50f,.52f); color=RGB(196,112,46); break;
+                case SurfaceBiomeId.Meadow: name="Çayır"; climate=new Vector3(.58f,.40f,.46f); revision=1; color=RGB(122,170,74); break;
+                case SurfaceBiomeId.DenseForest: name="Sık Orman"; climate=new Vector3(.45f,.80f,.52f); revision=1; color=RGB(34,82,40); break;
+                case SurfaceBiomeId.AutumnForest: name="Sonbahar Ormanı"; climate=new Vector3(.33f,.50f,.52f); revision=1; color=RGB(196,112,46); break;
                 case SurfaceBiomeId.Desert: name="Çöl"; climate=new Vector3(.88f,.12f,.48f); weight=1.1f; revision=2; color=RGB(222,190,120); break;
                 case SurfaceBiomeId.SnowyForest: name="Karlı Orman"; climate=new Vector3(.12f,.58f,.52f); weight=.85f; revision=2; color=RGB(226,236,240); break;
                 case SurfaceBiomeId.SnowyMountains: name="Karlı Dağlar"; climate=new Vector3(.10f,.40f,.82f); weight=.8f; revision=2; color=RGB(200,212,226); break;
