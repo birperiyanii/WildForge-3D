@@ -18,7 +18,7 @@ The first installable prototype slice is being assembled on Unity 6.7.1f1. This 
 1. Open the repository root in Unity Hub using Editor 6000.7.1f1.
 2. Wait for package resolution and script compilation.
 3. Run WildForge → Setup First Test Scene.
-4. In Project Settings → Player, set Active Input Handling to Both or Input Manager (Old).
+4. In Project Settings → Player, keep Active Input Handling on Input Manager (Old); the current runtime uses UnityEngine.Input and does not require the new Input System package.
 5. Press Play.
 
 ## Development controls
