@@ -705,7 +705,7 @@ namespace WildForge.World
         private void ApplyColor(Renderer renderer,Color color)
         {
             if(renderer==null)return;
-            if(renderer is SpriteRenderer spriteRenderer){spriteRenderer.color=color;return;}
+            if(renderer is SpriteRenderer spriteRenderer){spriteRenderer.color=Color.white;return;}
             renderer.sharedMaterial=_terrainMaterial;
             renderer.GetPropertyBlock(_propertyBlock);
             _propertyBlock.SetColor("_BaseColor",color);
