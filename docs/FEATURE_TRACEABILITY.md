@@ -73,4 +73,4 @@ This document links every legacy feature family to its 3D implementation area an
 - Added source-baseline population defaults (16 rabbits, 9 deer, 5 foxes, 4 wolves).
 - Added basic roaming, player-proximity flee behavior for prey, wolf pursuit and timed contact damage.
 - This is a first runtime slice only. It does **not** yet port the complete source ecosystem: species-specific prey hunting, feeding, breeding, genetics, migration, taming, pets, mounts, death/loot, persistence, animation, and biome-aware spawn tables remain open.
-- No Unity Editor compile, automated test, APK build, or physical-device test has been run for this commit. Status therefore remains In Progress.
+- The Unity validation workflow ran for the bootstrap commit but failed before Unity import/compilation: GameCI attempted to open the masked `UNITY_LICENSE` value as a file path (`ENOENT`). The repository secret must be corrected to the license payload format expected by GameCI. No C# compile, automated test, APK build, or physical-device test has therefore been completed. Status remains In Progress.
