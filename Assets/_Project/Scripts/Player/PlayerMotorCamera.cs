@@ -68,9 +68,17 @@ namespace WildForge.Player
 
         private void ReadLook()
         {
-            if (Cursor.lockState != CursorLockMode.Locked) return;
-            _yaw += UnityEngine.Input.GetAxis("Mouse X") * lookSensitivity;
-            _pitch = Mathf.Clamp(_pitch - UnityEngine.Input.GetAxis("Mouse Y") * lookSensitivity, -75f, 80f);
+            if (Application.isMobilePlatform)
+            {
+                var delta = MobileTouchControls.LookDelta;
+                _yaw += delta.x;
+                _pitch = Mathf.Clamp(_pitch - delta.y, -75f, 80f);
+            }
+            else if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                _yaw += UnityEngine.Input.GetAxis("Mouse X") * lookSensitivity;
+                _pitch = Mathf.Clamp(_pitch - UnityEngine.Input.GetAxis("Mouse Y") * lookSensitivity, -75f, 80f);
+            }
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
         }
 
