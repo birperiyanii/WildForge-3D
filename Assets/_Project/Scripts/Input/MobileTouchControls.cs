@@ -6,6 +6,7 @@ namespace WildForge.Input
     /// Lightweight touch adapter for the first Android prototype.
     /// It intentionally has no UI-package dependency; production UI will replace its debug overlay.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class MobileTouchControls : MonoBehaviour
     {
         public static Vector2 Move { get; private set; }
