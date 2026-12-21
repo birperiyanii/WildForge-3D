@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: wildforge-android-${{ github.ref }}
@@ -81,3 +81,15 @@ jobs:
             build/Android/WildForge-0.1.0.apk.sha256
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-build.${{ github.run_number }}
+          name: WildForge 3D Android build ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            build/Android/WildForge-0.1.0.apk
+            build/Android/WildForge-0.1.0.apk.sha256
