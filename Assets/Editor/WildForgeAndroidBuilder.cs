@@ -53,6 +53,7 @@ namespace WildForge.Editor
         {
             try
             {
+                LegacyAssetImportPipeline.EnsureAndImport();
                 EnsureUrp();
                 Directory.CreateDirectory("Assets/Generated");
                 Directory.CreateDirectory("build/Android");
