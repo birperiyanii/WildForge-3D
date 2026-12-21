@@ -5,6 +5,7 @@ using WildForge.Items;
 using WildForge.Player;
 using WildForge.World;
 using WildForge.Save;
+using WildForge.Survival;
 
 namespace WildForge.Bootstrap
 {
@@ -26,7 +27,7 @@ namespace WildForge.Bootstrap
             streamer.worldSeed = 20261221;
             CreateResourceNode(new Vector3(3f, 2f, 5f), "Tree", "wood", 4, new Color(0.25f, 0.48f, 0.18f));
             CreateResourceNode(new Vector3(-3f, 1.2f, 4f), "Stone Deposit", "stone", 3, new Color(0.42f, 0.43f, 0.46f));
-            LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>());
+            LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>());
         }
 
         private static GameObject CreatePlayer()
@@ -38,6 +39,7 @@ namespace WildForge.Bootstrap
             Destroy(player.GetComponent<Collider>());
             player.AddComponent<CharacterController>();
             player.AddComponent<PlayerInventory>();
+            player.AddComponent<SurvivalVitals>();
             var motor = player.AddComponent<PlayerMotorCamera>();
             player.AddComponent<MobileTouchControls>();
             var interaction = player.AddComponent<PlayerInteraction>();
@@ -81,7 +83,7 @@ namespace WildForge.Bootstrap
         {
             var player = GameObject.FindWithTag("Player");
             if (player == null) return;
-            LocalSaveService.Save(player.transform, player.GetComponent<PlayerInventory>());
+            LocalSaveService.Save(player.transform, player.GetComponent<PlayerInventory>(), "default-world", player.GetComponent<SurvivalVitals>());
         }
     }
 }
