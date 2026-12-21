@@ -136,7 +136,12 @@ namespace WildForge.World
             if (entries == null) return;
             foreach (var entry in entries)
             {
-                if (entry == null || string.IsNullOrWhiteSpace(entry.resourceId) || entry.dueGameSeconds <= CurrentGameTime) continue;
+                if (entry == null || string.IsNullOrWhiteSpace(entry.resourceId)) continue;
+                if (entry.dueGameSeconds <= CurrentGameTime)
+                {
+                    _depletedResourceIds.Remove(entry.resourceId);
+                    continue;
+                }
                 _depletedResourceIds.Add(entry.resourceId);
                 _resourceRegrowth.Add(new ResourceRegrowSnapshot { resourceId=entry.resourceId, sourceKind=entry.sourceKind,
                     tileX=entry.tileX, tileZ=entry.tileZ, dueGameSeconds=entry.dueGameSeconds });
