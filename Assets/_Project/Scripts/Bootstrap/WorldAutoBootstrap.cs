@@ -107,6 +107,16 @@ namespace WildForge.Bootstrap
             return light;
         }
 
+        private float _autosaveTimer;
+
+        private void Update()
+        {
+            _autosaveTimer += Time.unscaledDeltaTime;
+            if (_autosaveTimer < 30f) return;
+            _autosaveTimer = 0f;
+            SaveCurrent();
+        }
+
         private void OnApplicationPause(bool paused) { if (paused) SaveCurrent(); }
         private void OnApplicationQuit() => SaveCurrent();
 
