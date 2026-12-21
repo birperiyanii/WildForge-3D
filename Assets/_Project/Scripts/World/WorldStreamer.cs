@@ -1,9 +1,20 @@
+using System;
 using System.Collections.Generic;
 using WildForge.Interaction;
 using UnityEngine;
 
 namespace WildForge.World
 {
+    [Serializable]
+    public sealed class ResourceRegrowSnapshot
+    {
+        public string resourceId;
+        public string sourceKind;
+        public int tileX;
+        public int tileZ;
+        public float dueGameSeconds;
+    }
+
     public sealed class WorldStreamer : MonoBehaviour
     {
         [Header("Streaming")]
@@ -13,6 +24,7 @@ namespace WildForge.World
         [Min(0.001f)] public float noiseScale = 0.035f;
         public int worldSeed = 20261221;
         public Transform target;
+        public WorldClock worldClock;
 
         [Header("Biomes")]
         public BiomeCatalog biomeCatalog;
@@ -22,6 +34,7 @@ namespace WildForge.World
         private readonly Dictionary<Vector2Int, GameObject> _loaded = new();
         private readonly Dictionary<Vector2Int, BiomeDefinition> _biomeCache = new();
         private readonly HashSet<string> _depletedResourceIds = new();
+        private readonly List<ResourceRegrowSnapshot> _resourceRegrowth = new();
         private Material _terrainMaterial;
         private BiomeCatalog _runtimeBiomeCatalog;
         private MaterialPropertyBlock _propertyBlock;
@@ -39,6 +52,7 @@ namespace WildForge.World
             if (shader == null) shader = Shader.Find("Standard");
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
             _propertyBlock = new MaterialPropertyBlock();
+            if (worldClock == null) worldClock = FindObjectOfType<WorldClock>();
             _seedElevation = LegacyWorldNoise.DeriveSeed(worldSeed, "elev");
             _seedMoisture = LegacyWorldNoise.DeriveSeed(worldSeed, "moist");
             _seedContinent = LegacyWorldNoise.DeriveSeed(worldSeed, "continent");
@@ -72,6 +86,7 @@ namespace WildForge.World
 
         private void Update()
         {
+            ProcessResourceRegrowth();
             if (target != null && WorldToChunk(target.position) != _lastCenter) RefreshChunks(false);
         }
 
@@ -88,14 +103,82 @@ namespace WildForge.World
             if (!string.IsNullOrEmpty(resourceId)) _depletedResourceIds.Add(resourceId);
         }
 
+        public void MarkResourceDepleted(string resourceId, string sourceKind, float regrowSeconds, Vector3 position)
+        {
+            if (string.IsNullOrEmpty(resourceId)) return;
+            _depletedResourceIds.Add(resourceId);
+            if (regrowSeconds <= 0f) return;
+            var tileX = Mathf.FloorToInt(position.x / TileSize);
+            var tileZ = Mathf.FloorToInt(position.z / TileSize);
+            _resourceRegrowth.RemoveAll(entry => entry.resourceId == resourceId);
+            _resourceRegrowth.Add(new ResourceRegrowSnapshot
+            {
+                resourceId = resourceId,
+                sourceKind = sourceKind,
+                tileX = tileX,
+                tileZ = tileZ,
+                dueGameSeconds = CurrentGameTime + regrowSeconds
+            });
+        }
+
+        private float CurrentGameTime => worldClock != null ? worldClock.ElapsedGameSeconds : Time.time;
+
         public List<string> CaptureDepletedResources() => new List<string>(_depletedResourceIds);
+        public List<ResourceRegrowSnapshot> CaptureResourceRegrowth()
+        {
+            var copy = new List<ResourceRegrowSnapshot>();
+            foreach (var entry in _resourceRegrowth)
+                copy.Add(new ResourceRegrowSnapshot { resourceId=entry.resourceId, sourceKind=entry.sourceKind,
+                    tileX=entry.tileX, tileZ=entry.tileZ, dueGameSeconds=entry.dueGameSeconds });
+            return copy;
+        }
 
         public void RestoreDepletedResources(List<string> resourceIds)
         {
             _depletedResourceIds.Clear();
-            if (resourceIds == null) return;
-            foreach (var id in resourceIds)
-                if (!string.IsNullOrWhiteSpace(id)) _depletedResourceIds.Add(id);
+            if (resourceIds != null)
+                foreach (var id in resourceIds)
+                    if (!string.IsNullOrWhiteSpace(id)) _depletedResourceIds.Add(id);
+        }
+
+        public void RestoreResourceRegrowth(List<ResourceRegrowSnapshot> entries)
+        {
+            _resourceRegrowth.Clear();
+            if (entries == null) return;
+            foreach (var entry in entries)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.resourceId) || entry.dueGameSeconds <= CurrentGameTime) continue;
+                _depletedResourceIds.Add(entry.resourceId);
+                _resourceRegrowth.Add(new ResourceRegrowSnapshot { resourceId=entry.resourceId, sourceKind=entry.sourceKind,
+                    tileX=entry.tileX, tileZ=entry.tileZ, dueGameSeconds=entry.dueGameSeconds });
+            }
+        }
+
+        private void ProcessResourceRegrowth()
+        {
+            for (var i = _resourceRegrowth.Count - 1; i >= 0; i--)
+            {
+                var entry = _resourceRegrowth[i];
+                if (CurrentGameTime < entry.dueGameSeconds) continue;
+                _depletedResourceIds.Remove(entry.resourceId);
+                _resourceRegrowth.RemoveAt(i);
+                var chunkCoordinate = new Vector2Int(entry.tileX >> 4, entry.tileZ >> 4);
+                if (_loaded.TryGetValue(chunkCoordinate, out var chunk) && chunk != null)
+                    SpawnResourceAtTile(chunk.transform, entry.tileX, entry.tileZ);
+            }
+        }
+
+        private void SpawnResourceAtTile(Transform parent, int tileX, int tileZ)
+        {
+            var worldX = (tileX + .5f) * TileSize;
+            var worldZ = (tileZ + .5f) * TileSize;
+            var biome = GetBiomeAt(worldX, worldZ);
+            if (biome == null) return;
+            var ground = GetLegacyGroundType(biome.Id, worldX, worldZ);
+            var roll = LegacyWorldNoise.Hash2(_seedObjects, tileX, tileZ);
+            if (!LegacyBiomeContentCatalog.TryPick(biome.Id, ground, roll, out var kind)) return;
+            var randomSeed = unchecked((int)(roll * 2147483647f));
+            SpawnLegacyFlora(parent, worldX, worldZ, kind, "g:" + tileX + ":" + tileZ, new System.Random(randomSeed));
         }
 
         public BiomeDefinition GetBiomeAt(float worldX, float worldZ)
