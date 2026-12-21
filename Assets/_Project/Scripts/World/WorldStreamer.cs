@@ -27,6 +27,9 @@ namespace WildForge.World
         private MaterialPropertyBlock _propertyBlock;
         private bool _ownsRuntimeCatalog;
         private Vector2Int _lastCenter = new(int.MinValue, int.MinValue);
+        private int _seedElevation, _seedMoisture, _seedContinent, _seedRiver, _seedTemperature;
+        private int _seedRare, _seedHumidity, _seedBiomeJitter, _seedOasis, _seedCliff, _seedPass, _seedObjects;
+        private float TileSize => chunkSize / 16f;
 
         private void Awake()
         {
@@ -36,6 +39,18 @@ namespace WildForge.World
             if (shader == null) shader = Shader.Find("Standard");
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
             _propertyBlock = new MaterialPropertyBlock();
+            _seedElevation = LegacyWorldNoise.DeriveSeed(worldSeed, "elev");
+            _seedMoisture = LegacyWorldNoise.DeriveSeed(worldSeed, "moist");
+            _seedContinent = LegacyWorldNoise.DeriveSeed(worldSeed, "continent");
+            _seedRiver = LegacyWorldNoise.DeriveSeed(worldSeed, "river");
+            _seedTemperature = LegacyWorldNoise.DeriveSeed(worldSeed, "temperature");
+            _seedRare = LegacyWorldNoise.DeriveSeed(worldSeed, "rare");
+            _seedHumidity = LegacyWorldNoise.DeriveSeed(worldSeed, "humidity");
+            _seedBiomeJitter = LegacyWorldNoise.DeriveSeed(worldSeed, "biome-jitter");
+            _seedOasis = LegacyWorldNoise.DeriveSeed(worldSeed, "oasis");
+            _seedCliff = LegacyWorldNoise.DeriveSeed(worldSeed, "cliff");
+            _seedPass = LegacyWorldNoise.DeriveSeed(worldSeed, "pass");
+            _seedObjects = LegacyWorldNoise.DeriveSeed(worldSeed, "objects");
 
             if (biomeCatalog == null)
             {
@@ -62,11 +77,8 @@ namespace WildForge.World
 
         public float GetSurfaceHeight(float worldX, float worldZ)
         {
-            var height = SampleHeight(worldX, worldZ);
-            var biome = GetBiomeAt(worldX, worldZ);
-            if (biome != null && (biome.Id == SurfaceBiomeId.RockyMountains || biome.Id == SurfaceBiomeId.SnowyMountains))
-                height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
-            return height;
+            var elevation = GetElevation(worldX / TileSize, worldZ / TileSize);
+            return (elevation - 0.36f) * 20f;
         }
 
         public bool IsResourceDepleted(string resourceId) => !string.IsNullOrEmpty(resourceId) && _depletedResourceIds.Contains(resourceId);
@@ -89,27 +101,40 @@ namespace WildForge.World
         public BiomeDefinition GetBiomeAt(float worldX, float worldZ)
         {
             if (biomeCatalog == null) return null;
-            var regionX = Mathf.FloorToInt(worldX / biomeRegionSize);
-            var regionZ = Mathf.FloorToInt(worldZ / biomeRegionSize);
-            var key = new Vector2Int(regionX, regionZ);
+            var tileX = Mathf.FloorToInt(worldX / TileSize);
+            var tileZ = Mathf.FloorToInt(worldZ / TileSize);
+            var jitter = Mathf.FloorToInt(LegacyWorldNoise.Hash2(_seedBiomeJitter, tileX, tileZ) * 25f);
+            var cellX = (tileX + jitter % 5 - 2) >> 2;
+            var cellZ = (tileZ + jitter / 5 - 2) >> 2;
+            var key = new Vector2Int(cellX, cellZ);
             if (_biomeCache.TryGetValue(key, out var cached)) return cached;
-
-            var sampleX = (regionX + 0.5f) * biomeRegionSize;
-            var sampleZ = (regionZ + 0.5f) * biomeRegionSize;
-            var seedA = (worldSeed & 0xffff) * 0.00113f;
-            var seedB = ((worldSeed >> 16) & 0xffff) * 0.00171f;
-            var temperature = Mathf.PerlinNoise((sampleX + seedA) * climateNoiseScale, (sampleZ - seedB) * climateNoiseScale);
-            var moisture = Mathf.PerlinNoise((sampleX - seedB + 1731f) * climateNoiseScale, (sampleZ + seedA - 927f) * climateNoiseScale);
-            var elevation = Mathf.InverseLerp(-3f, 8f, SampleHeight(sampleX, sampleZ));
-            var rare = Mathf.PerlinNoise((sampleX + seedB + 4319f) * climateNoiseScale * 0.62f,
-                (sampleZ - seedA - 2711f) * climateNoiseScale * 0.62f);
-            var biome = biomeCatalog.Select(temperature, moisture, elevation, rare, worldSeed, regionX, regionZ);
-
-            if (biome == null && biomeCatalog.SurfaceBiomes.Count > 0)
-                biome = biomeCatalog.SurfaceBiomes[0];
-
-            _biomeCache.Add(key, biome);
+            if (_biomeCache.Count > 30000) _biomeCache.Clear();
+            var sampleX = cellX * 4 + 2;
+            var sampleZ = cellZ * 4 + 2;
+            var temperature = LegacyWorldNoise.Stretch(LegacyWorldNoise.Fbm(_seedTemperature, sampleX, sampleZ, 320f, 2));
+            var moisture = LegacyWorldNoise.Stretch(LegacyWorldNoise.Fbm(_seedHumidity, sampleX, sampleZ, 260f, 2));
+            var elevation = LegacyWorldNoise.Stretch(LegacyWorldNoise.Fbm(_seedContinent, sampleX, sampleZ, 240f, 3));
+            var rare = LegacyWorldNoise.Stretch(LegacyWorldNoise.Fbm(_seedRare, sampleX, sampleZ, 180f, 2));
+            var distanceFromOrigin = Mathf.Sqrt(sampleX * sampleX + sampleZ * sampleZ);
+            if (distanceFromOrigin < 260f)
+            {
+                var calm = Mathf.Clamp01((260f - distanceFromOrigin) / 170f);
+                calm = calm * calm * (3f - 2f * calm);
+                temperature = Mathf.Lerp(temperature, .50f, calm);
+                moisture = Mathf.Lerp(moisture, .58f, calm);
+                elevation = Mathf.Lerp(elevation, .50f, calm);
+                rare *= 1f - calm;
+            }
+            var biome = biomeCatalog.Select(temperature, moisture, elevation, rare, worldSeed, cellX, cellZ);
+            if (biome != null) _biomeCache[key] = biome;
             return biome;
+        }
+
+        private float GetElevation(float tileX, float tileZ)
+        {
+            var local = LegacyWorldNoise.Fbm(_seedElevation, tileX, tileZ, 34f, 4);
+            var continent = LegacyWorldNoise.Fbm(_seedContinent, tileX, tileZ, 240f, 3);
+            return local * .55f + continent * .65f - .10f;
         }
 
         private Vector2Int WorldToChunk(Vector3 position) =>
