@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          submodules: recursive
 
       - name: Check Unity license secret
         shell: bash
