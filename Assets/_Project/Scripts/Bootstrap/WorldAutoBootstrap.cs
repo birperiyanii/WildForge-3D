@@ -9,6 +9,7 @@ using WildForge.World;
 using WildForge.Save;
 using WildForge.Survival;
 using WildForge.UI;
+using WildForge.Farming;
 
 namespace WildForge.Bootstrap
 {
@@ -30,14 +31,14 @@ namespace WildForge.Bootstrap
             var sun = CreateLighting();
             var clock = new GameObject("WorldClock").AddComponent<WorldClock>();
             clock.sun = sun;
-            var player = CreatePlayer();
+            var player = CreatePlayer(clock);
             var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
             streamer.target = player.transform;
             streamer.SetWorldSeed(Guid.NewGuid().GetHashCode());
             LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock, streamer);
         }
 
-        private static GameObject CreatePlayer()
+        private static GameObject CreatePlayer(WorldClock clock)
         {
             var player = new GameObject("Player");
             player.tag = "Player";
@@ -57,6 +58,9 @@ namespace WildForge.Bootstrap
             var crafting = player.AddComponent<PlayerCrafting>();
             crafting.inventory = player.GetComponent<PlayerInventory>();
             player.AddComponent<SurvivalVitals>();
+            var farming = player.AddComponent<FarmingSystem>();
+            farming.inventory = player.GetComponent<PlayerInventory>();
+            farming.clock = clock;
             player.AddComponent<PrototypeGameHud>();
             var motor = player.AddComponent<PlayerMotorCamera>();
             player.AddComponent<MobileTouchControls>();
