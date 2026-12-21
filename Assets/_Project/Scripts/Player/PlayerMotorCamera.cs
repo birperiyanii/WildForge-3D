@@ -89,8 +89,15 @@ namespace WildForge.Player
             input = Vector2.ClampMagnitude(input, 1f);
             var direction = (transform.right * input.x + transform.forward * input.y) * moveSpeed;
             if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
-            if (_controller.isGrounded && (UnityEngine.Input.GetButtonDown("Jump") || MobileTouchControls.JumpPressed))
-                _verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
+            var jumpPressed = Application.isMobilePlatform
+                ? MobileTouchControls.JumpPressed
+                : UnityEngine.Input.GetButtonDown("Jump");
+            if (_controller.isGrounded && jumpPressed)
+            {
+                var vitals = GetComponent<WildForge.Survival.SurvivalVitals>();
+                if (vitals == null || vitals.SpendEnergy(8f))
+                    _verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
+            }
             _verticalVelocity -= gravity * Time.deltaTime;
             direction.y = _verticalVelocity;
             _controller.Move(direction * Time.deltaTime);
