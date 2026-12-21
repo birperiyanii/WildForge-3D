@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildForge.Input;
 using WildForge.Items;
 
 namespace WildForge.Interaction
@@ -17,7 +18,7 @@ namespace WildForge.Interaction
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.E) || viewCamera == null) return;
+            if (!(Input.GetKeyDown(KeyCode.E) || MobileTouchControls.InteractPressed) || viewCamera == null) return;
             if (!Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, reach)) return;
             var node = hit.collider.GetComponentInParent<HarvestableNode>();
             if (node != null) node.TryHarvest(inventory);
