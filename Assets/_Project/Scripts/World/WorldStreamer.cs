@@ -554,25 +554,25 @@ namespace WildForge.World
                 case "dead_tree": CreateTree(parent,x,z,"Kuru Ağaç",kind,"wood",3,4,new Color(.18f,.16f,.14f),new Color(.24f,.20f,.16f),random,resourceId); return;
                 case "giant_mushroom": CreateTree(parent,x,z,"Dev Mantar",kind,"mushroom",3,6,new Color(.46f,.24f,.28f),new Color(.68f,.30f,.42f),random,resourceId); return;
                 case "fallen_log": CreateHarvestable(parent,x,z,kind,"wood",3,6,new Color(.28f,.18f,.10f),resourceId); return;
-                case "rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.43f,.44f,.46f),PrimitiveType.Sphere,resourceId); return;
+                case "rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.43f,.44f,.46f),PrimitiveType.Sphere,random,resourceId); return;
                 case "boulder": CreateRock(parent,x,z,kind,"stone",8,16,new Color(.38f,.39f,.41f),PrimitiveType.Sphere,resourceId); return;
                 case "pebble": CreateRock(parent,x,z,kind,"stone",1,1,new Color(.52f,.53f,.54f),PrimitiveType.Sphere,resourceId); return;
                 case "desert_rock": CreateRock(parent,x,z,kind,"stone",3,8,new Color(.72f,.57f,.34f),PrimitiveType.Sphere,resourceId); return;
                 case "snow_rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.62f,.72f,.78f),PrimitiveType.Sphere,resourceId); return;
                 case "mineral_rock": CreateRock(parent,x,z,kind,"copper_ore",1,12,new Color(.55f,.38f,.22f),PrimitiveType.Sphere,resourceId); return;
                 case "obsidian_rock": CreateRock(parent,x,z,kind,"obsidian",2,16,new Color(.15f,.12f,.16f),PrimitiveType.Sphere,resourceId); return;
-                case "crystal_rock": CreateRock(parent,x,z,kind,"crystal_shard",2,14,new Color(.28f,.72f,.88f),PrimitiveType.Cube,resourceId); return;
-                case "cactus": CreateHarvestable(parent,x,z,kind,"cactus_flesh",2,3,new Color(.22f,.43f,.20f),resourceId); return;
-                case "dead_bush": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.48f,.38f,.22f),resourceId); return;
-                case "clay_deposit": CreateHarvestable(parent,x,z,kind,"clay",2,1,new Color(.58f,.38f,.26f),resourceId); return;
-                case "ash_pile": CreateHarvestable(parent,x,z,kind,"ash",2,1,new Color(.30f,.29f,.28f),resourceId); return;
-                case "fern": CreateHarvestable(parent,x,z,kind,"fiber",2,1,new Color(.18f,.40f,.20f),resourceId); return;
-                case "moss_patch": CreateHarvestable(parent,x,z,kind,"moss",2,1,new Color(.24f,.44f,.22f),resourceId); return;
+                case "crystal_rock": CreateRock(parent,x,z,kind,"crystal_shard",2,14,new Color(.28f,.72f,.88f),PrimitiveType.Cube,random,resourceId); return;
+                case "cactus": CreateHarvestable(parent,x,z,kind,"cactus_flesh",2,3,new Color(.22f,.43f,.20f),random,resourceId); return;
+                case "dead_bush": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.48f,.38f,.22f),random,resourceId); return;
+                case "clay_deposit": CreateHarvestable(parent,x,z,kind,"clay",2,1,new Color(.58f,.38f,.26f),random,resourceId); return;
+                case "ash_pile": CreateHarvestable(parent,x,z,kind,"ash",2,1,new Color(.30f,.29f,.28f),random,resourceId); return;
+                case "fern": CreateHarvestable(parent,x,z,kind,"fiber",2,1,new Color(.18f,.40f,.20f),random,resourceId); return;
+                case "moss_patch": CreateHarvestable(parent,x,z,kind,"moss",2,1,new Color(.24f,.44f,.22f),random,resourceId); return;
                 case "flower_red": case "flower_yellow": case "flower_blue":
-                    CreateHarvestable(parent,x,z,kind,"flower",1,1,kind=="flower_red"?new Color(.75f,.18f,.18f):kind=="flower_blue"?new Color(.20f,.40f,.78f):new Color(.88f,.72f,.18f),resourceId); return;
-                case "leaf_pile": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.58f,.36f,.12f),resourceId); return;
-                case "tall_grass": case "reeds": CreateHarvestable(parent,x,z,kind,"fiber",3,1,new Color(.36f,.52f,.20f),resourceId); return;
-                case "lily": CreateHarvestable(parent,x,z,kind,"flower",1,1,new Color(.28f,.58f,.34f),resourceId); return;
+                    CreateHarvestable(parent,x,z,kind,"flower",1,1,kind=="flower_red"?new Color(.75f,.18f,.18f):kind=="flower_blue"?new Color(.20f,.40f,.78f):new Color(.88f,.72f,.18f),random,resourceId); return;
+                case "leaf_pile": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.58f,.36f,.12f),random,resourceId); return;
+                case "tall_grass": case "reeds": CreateHarvestable(parent,x,z,kind,"fiber",3,1,new Color(.36f,.52f,.20f),random,resourceId); return;
+                case "lily": CreateHarvestable(parent,x,z,kind,"flower",1,1,new Color(.28f,.58f,.34f),random,resourceId); return;
                 case "coconut": CreateHarvestable(parent,x,z,kind,"coconut",1,1,new Color(.46f,.32f,.16f),resourceId); return;
                 case "poison_plant": CreateHarvestable(parent,x,z,kind,"poison_herb",1,1,new Color(.38f,.24f,.42f),resourceId); return;
                 case "winter_bush": case "fruit_bush": case "bush":
@@ -597,7 +597,8 @@ namespace WildForge.World
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this;
+            LegacyNatureCatalog.ConfigureHarvestable(harvest,sourceKind,random);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(trunk.transform,true);
             crown.transform.position=new Vector3(x,surface+height+.45f,z);
@@ -607,7 +608,7 @@ namespace WildForge.World
         }
 
         private void CreateRock(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
-            Color color,PrimitiveType shape,string resourceId)
+            Color color,PrimitiveType shape,System.Random random,string resourceId)
         {
             var size=label=="boulder"?1.5f:Mathf.Lerp(.55f,1.2f,.5f);
             var rock=GameObject.CreatePrimitive(shape);
@@ -617,10 +618,11 @@ namespace WildForge.World
             ApplyColor(rock.GetComponent<Renderer>(),color);
             var harvest=rock.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this;
+            LegacyNatureCatalog.ConfigureHarvestable(harvest,label,random);
         }
 
-        private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,string resourceId)
+        private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,System.Random random,string resourceId)
         {
             var plant=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             plant.name=label; plant.transform.SetParent(parent,true);
