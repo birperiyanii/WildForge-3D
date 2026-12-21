@@ -1,0 +1,82 @@
+using UnityEngine;
+
+namespace WildForge.World
+{
+    // Runtime low-poly models. Geometry is local to the resource root; only the root
+    // owns a collider and gameplay components.
+    public static class WorldVisualFactory
+    {
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        static MaterialPropertyBlock block;
+
+        static void Part(Transform root, PrimitiveType type, Vector3 pos, Vector3 size, Color color, Material material, float tilt = 0f)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = "ModelPart";
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = size;
+            go.transform.localRotation = Quaternion.Euler(0, 0, tilt);
+            var collider = go.GetComponent<Collider>();
+            if (collider != null) { collider.enabled = false; Object.Destroy(collider); }
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = material;
+            if (block == null) block = new MaterialPropertyBlock();
+            block.Clear();
+            block.SetColor(BaseColor, color);
+            block.SetColor(ColorId, color);
+            renderer.SetPropertyBlock(block);
+        }
+
+        public static void Build(Transform root, string key, Vector3 scale, Color baseColor, Material material)
+        {
+            float h = Mathf.Max(.5f, scale.y), w = Mathf.Max(.5f, scale.x);
+            string k = key.ToLowerInvariant();
+            bool tree = k.Contains("tree") || k == "oak" || k == "beech" || k.Contains("maple") || k.Contains("birch") || k.Contains("pine") || k.Contains("fir") || k == "palm";
+            if (tree)
+            {
+                var bark = new Color(.32f,.20f,.11f);
+                if (k.Contains("birch")) bark = new Color(.78f,.75f,.62f);
+                Part(root, PrimitiveType.Cylinder, new Vector3(0,-h*.12f,0), new Vector3(w*.15f,h*.38f,w*.15f), bark, material);
+                if (k == "dead_tree") return;
+                Color leaf = new Color(.20f,.43f,.17f);
+                if (k.Contains("snow") || k.Contains("fir")) leaf = new Color(.25f,.43f,.36f);
+                if (k.Contains("maple")) leaf = k.Contains("red") ? new Color(.72f,.18f,.08f) : new Color(.82f,.38f,.08f);
+                if (k.Contains("birch")) leaf = new Color(.60f,.68f,.28f);
+                if (k.Contains("pine") || k.Contains("fir"))
+                {
+                    for (int i=0;i<3;i++)
+                        Part(root, PrimitiveType.Cylinder, new Vector3(0,h*(.10f+i*.18f),0), new Vector3(w*(.85f-i*.20f),h*.13f,w*(.85f-i*.20f)),leaf,material);
+                }
+                else
+                {
+                    Part(root, PrimitiveType.Sphere, new Vector3(0,h*.34f,0), new Vector3(w*.92f,h*.42f,w*.92f),leaf,material);
+                    Part(root, PrimitiveType.Sphere, new Vector3(w*.30f,h*.20f,0), new Vector3(w*.55f,h*.30f,w*.60f),leaf*.85f,material);
+                    Part(root, PrimitiveType.Sphere, new Vector3(-w*.28f,h*.23f,w*.10f), new Vector3(w*.55f,h*.32f,w*.60f),leaf*1.12f,material);
+                }
+                return;
+            }
+            if (k.Contains("rock") || k == "boulder" || k == "pebble" || k.Contains("pillar") || k.Contains("statue"))
+            {
+                Part(root, k.Contains("pillar") ? PrimitiveType.Cylinder : PrimitiveType.Sphere, Vector3.zero, new Vector3(w,h,w*.85f), baseColor, material, 12);
+                Part(root, PrimitiveType.Sphere, new Vector3(w*.23f,-h*.15f,w*.18f), new Vector3(w*.48f,h*.55f,w*.50f), baseColor*.85f, material);
+                return;
+            }
+            if (k.Contains("grass") || k.Contains("fern") || k.Contains("reeds") || k.Contains("cactus"))
+            {
+                for (int i=0;i<5;i++)
+                    Part(root, PrimitiveType.Cylinder, new Vector3((i-2)*w*.14f,-h*.12f,((i%2)-.5f)*w*.25f), new Vector3(w*.08f,h*.38f,w*.08f),baseColor,material,(i-2)*12);
+                return;
+            }
+            if (k.Contains("flower") || k.Contains("mushroom") || k.Contains("shroom"))
+            {
+                Part(root,PrimitiveType.Cylinder,new Vector3(0,-h*.12f,0),new Vector3(w*.12f,h*.3f,w*.12f),new Color(.72f,.66f,.49f),material);
+                Part(root,PrimitiveType.Sphere,new Vector3(0,h*.17f,0),new Vector3(w*.62f,h*.22f,w*.62f),baseColor,material);
+                return;
+            }
+            Part(root,PrimitiveType.Sphere,Vector3.zero,new Vector3(w*.85f,h*.65f,w*.75f),baseColor,material);
+            Part(root,PrimitiveType.Sphere,new Vector3(w*.25f,h*.12f,0),new Vector3(w*.48f,h*.45f,w*.48f),baseColor*.85f,material);
+        }
+    }
+}
