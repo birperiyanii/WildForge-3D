@@ -1,5 +1,6 @@
 using UnityEngine;
 using WildForge.Items;
+using WildForge.World;
 
 namespace WildForge.Interaction
 {
@@ -10,6 +11,8 @@ namespace WildForge.Interaction
         [Min(1)] public int hitsRequired = 3;
         public string displayName = "Resource";
         private int _hits;
+        [HideInInspector] public string persistentId;
+        [HideInInspector] public WorldStreamer worldStreamer;
 
         public bool TryHarvest(PlayerInventory inventory)
         {
@@ -17,7 +20,11 @@ namespace WildForge.Interaction
             _hits++;
             if (_hits < hitsRequired) return true;
             var accepted = inventory.Add(itemId, yield);
-            if (accepted >= yield) Destroy(gameObject);
+            if (accepted >= yield)
+            {
+                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId);
+                Destroy(gameObject);
+            }
             else
             {
                 yield -= accepted;
