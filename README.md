@@ -23,11 +23,14 @@ Read [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md) and
 ## Current implementation slice
 
 The repository now includes an early runtime scaffold for:
-- seeded procedural height sampling and bounded terrain chunk creation;
-- keyboard/mouse character movement and first/third-person camera switching;
+- seeded procedural height sampling, bounded terrain chunk streaming, global-sample seam normals and mesh cleanup;
+- keyboard/mouse movement plus an initial Android touch joystick, look drag, jump, interaction and camera-toggle adapter;
+- first-/third-person camera switching and third-person obstruction handling;
 - simple resource harvesting and stack-based inventory data;
-- versioned local player/inventory JSON save/load;
-- an Editor command that creates a test scene and adds it to Build Settings.
+- initial health, hunger, thirst, energy, body temperature and wetness values;
+- a day/night clock with sun/ambient-light updates;
+- versioned local persistence for player position, inventory, survival values and day/time;
+- development-only needs HUD and an Editor command that creates a test scene and adds it to Build Settings.
 
 This is engineering foundation code only. It has not yet been imported, compiled, play-tested in Unity, profiled on Android, or built as an APK. Touch controls, production UI, full content catalogues, chunk edit persistence, survival, crafting, AI, and networking are not implemented yet.
 
