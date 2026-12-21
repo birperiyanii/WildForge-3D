@@ -34,6 +34,35 @@ namespace WildForge.Items
             return total;
         }
 
+        public bool Has(string itemId,int quantity) => quantity >= 0 && Count(itemId) >= quantity;
+
+        public bool CanAdd(string itemId,int quantity)
+        {
+            if(string.IsNullOrWhiteSpace(itemId)||quantity<0)return false;
+            var maxStack=LegacyItemCatalog.GetStackSize(itemId);
+            var free=0;
+            foreach(var stack in slots)
+                if(stack!=null&&stack.itemId==itemId)free+=Mathf.Max(0,Mathf.Max(1,maxStack)-stack.quantity);
+            free+=Mathf.Max(0,capacity-slots.Count)*maxStack;
+            return free>=quantity;
+        }
+
+        public bool Remove(string itemId,int quantity)
+        {
+            if(string.IsNullOrWhiteSpace(itemId)||quantity<0||Count(itemId)<quantity)return false;
+            var remaining=quantity;
+            for(var i=slots.Count-1;i>=0&&remaining>0;i--)
+            {
+                var stack=slots[i];
+                if(stack==null||stack.itemId!=itemId)continue;
+                var removed=Mathf.Min(remaining,stack.quantity);
+                stack.quantity-=removed;
+                remaining-=removed;
+                if(stack.quantity<=0)slots.RemoveAt(i);
+            }
+            return remaining==0;
+        }
+
         public int Add(string itemId, int quantity, int maxStack = 0)
         {
             if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0) return 0;
