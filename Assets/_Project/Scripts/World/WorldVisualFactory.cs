@@ -9,18 +9,27 @@ namespace WildForge.World
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
         static MaterialPropertyBlock block;
+        static readonly System.Collections.Generic.Dictionary<PrimitiveType, Mesh> meshes = new();
+        static Mesh SharedMesh(PrimitiveType type)
+        {
+            if (meshes.TryGetValue(type, out var mesh) && mesh != null) return mesh;
+            var source = GameObject.CreatePrimitive(type);
+            source.SetActive(false);
+            mesh = source.GetComponent<MeshFilter>().sharedMesh;
+            meshes[type] = mesh;
+            Object.Destroy(source);
+            return mesh;
+        }
 
         static void Part(Transform root, PrimitiveType type, Vector3 pos, Vector3 size, Color color, Material material, float tilt = 0f)
         {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = "ModelPart";
+            var go = new GameObject("ModelPart");
             go.transform.SetParent(root, false);
             go.transform.localPosition = pos;
             go.transform.localScale = size;
             go.transform.localRotation = Quaternion.Euler(0, 0, tilt);
-            var collider = go.GetComponent<Collider>();
-            if (collider != null) { collider.enabled = false; Object.Destroy(collider); }
-            var renderer = go.GetComponent<Renderer>();
+            go.AddComponent<MeshFilter>().sharedMesh = SharedMesh(type);
+            var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             if (block == null) block = new MaterialPropertyBlock();
             block.Clear();
