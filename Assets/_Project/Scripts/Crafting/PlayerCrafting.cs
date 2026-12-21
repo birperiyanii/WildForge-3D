@@ -14,6 +14,13 @@ namespace WildForge.Crafting
         public float remainingSeconds;
     }
 
+    [Serializable]
+    public sealed class CraftingSnapshot
+    {
+        public List<CraftingJob> queue = new List<CraftingJob>();
+        public List<string> discoveredRecipes = new List<string>();
+    }
+
     public sealed class PlayerCrafting : MonoBehaviour
     {
         public PlayerInventory inventory;
@@ -87,6 +94,22 @@ namespace WildForge.Crafting
                 if(Vector3.Distance(transform.position,station.transform.position)<=range)return true;
             }
             return false;
+        }
+
+        public CraftingSnapshot Capture()
+        {
+            var snapshot=new CraftingSnapshot{queue=CaptureQueue()};
+            foreach(var recipe in discoveredRecipes)snapshot.discoveredRecipes.Add(recipe);
+            return snapshot;
+        }
+
+        public void Restore(CraftingSnapshot snapshot)
+        {
+            RestoreQueue(snapshot!=null?snapshot.queue:null);
+            discoveredRecipes=new HashSet<string>();
+            if(snapshot!=null&&snapshot.discoveredRecipes!=null)
+                foreach(var recipe in snapshot.discoveredRecipes)
+                    if(LegacyRecipeCatalog.Get(recipe)!=null)discoveredRecipes.Add(recipe);
         }
 
         public List<CraftingJob> CaptureQueue()
