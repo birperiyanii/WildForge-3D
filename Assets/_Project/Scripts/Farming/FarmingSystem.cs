@@ -166,6 +166,37 @@ namespace WildForge.Farming
             if (string.IsNullOrEmpty(data.cropId)) renderer.material.color = new Color(.32f, .19f, .1f);
             else if (data.growth >= 1f) renderer.material.color = new Color(.83f, .68f, .22f);
             else renderer.material.color = Color.Lerp(new Color(.35f, .24f, .12f), new Color(.25f, .62f, .22f), data.growth);
+            // The plot is a thin scaled cube; crop geometry lives in world space
+            // so its height is not flattened by the soil transform.
+            var old = root.transform.Find("CropVisual");
+            if (old != null) Destroy(old.gameObject);
+            if (string.IsNullOrEmpty(data.cropId)) return;
+            var cropRoot = new GameObject("CropVisual");
+            cropRoot.transform.SetParent(root.transform, false);
+            cropRoot.transform.localPosition = new Vector3(0, .5f, 0);
+            float height = .07f + .22f * Mathf.Clamp01(data.growth);
+            for (int i = 0; i < 3; i++)
+            {
+                var stem = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                stem.name = "CropStem";
+                stem.transform.SetParent(cropRoot.transform, false);
+                stem.transform.localPosition = new Vector3((i-1)*.52f, height/.07f*.5f, 0);
+                stem.transform.localScale = new Vector3(.10f, height/.07f*.5f, .10f);
+                var col = stem.GetComponent<Collider>();
+                if (col != null) { col.enabled = false; Destroy(col); }
+                stem.GetComponent<Renderer>().material.color = new Color(.22f,.48f,.15f);
+                if (data.growth >= 1f)
+                {
+                    var fruit = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    fruit.name = "Harvest";
+                    fruit.transform.SetParent(cropRoot.transform, false);
+                    fruit.transform.localPosition = new Vector3((i-1)*.52f, height/.07f, 0);
+                    fruit.transform.localScale = new Vector3(.24f, 1.2f, .24f);
+                    var fc = fruit.GetComponent<Collider>();
+                    if (fc != null) { fc.enabled = false; Destroy(fc); }
+                    fruit.GetComponent<Renderer>().material.color = new Color(.88f,.61f,.19f);
+                }
+            }
         }
 
         public FarmingSnapshot Capture()
