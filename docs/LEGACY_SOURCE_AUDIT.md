@@ -22,9 +22,9 @@ The legacy Python/Kivy runtime is reference material only. Gameplay rules, data 
 | Legacy source | 3D destination | Port state |
 |---|---|---|
 | `game/biomes.py` | `BiomeCatalog.cs` | 24 exact surface biome identities, source climate centers, weights, rarity gate, special-biome classification and source palette ported |
-| `game/biomes.py` flora tables | `LegacyBiomeContentCatalog.cs` | Per-biome, per-ground flora probabilities ported for the surface biome set |
-| `game/world.py` natural object placement contract | `WorldStreamer.cs` | Seeded 16×16 per-chunk sampling now uses the source flora table; object identities map to 3D runtime primitives and interaction components |
-| Legacy source assets | `Assets/_LegacySource` | Original art/audio/font library linked by pinned submodule; Unity CI checkout configured to include it |
+| `game/biomes.py` flora tables | `LegacyBiomeContentCatalog.cs` | Per-biome, per-ground flora probabilities ported for surface biomes, including shared rocky/sand tables and special ground variants |
+| `game/world.py` world noise, climate, tile classification and natural object placement | `LegacyWorldNoise.cs`, `WorldStreamer.cs` | CRC32-derived seed streams, hash2/value-noise/FBM, calm-start climate, jittered 4×4 biome cells, biome-specific water/river/terrain classification and per-tile flora rolls ported |
+| `game/nature.py` resource lifecycle | `LegacyNatureCatalog.cs`, `HarvestableNode.cs`, `WorldStreamer.cs` | Surface object hit points, guaranteed multi-drops, bonus-drop probabilities and regrowth intervals ported; save/load tracks scheduled regrowth |\n| Legacy source assets | `Assets/_LegacySource`, `LegacyAssetImportPipeline.cs` | Pinned art library imported into Unity Sprite assets and 3D billboard prefabs; runtime factories use those prefabs with primitive fallbacks |
 
 ## Important parity requirements still open
 
