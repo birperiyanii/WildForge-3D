@@ -621,25 +621,12 @@ namespace WildForge.World
         private GameObject CreateLegacyVisual(string assetKey,Transform parent,Vector3 position,Vector3 scale,
             PrimitiveType fallbackShape,Color fallbackColor)
         {
-            var prefab=Resources.Load<GameObject>("LegacyWorld/"+assetKey);
-            GameObject visual;
-            if(prefab!=null)
-            {
-                visual=Instantiate(prefab,parent);
-                visual.transform.position=position;
-                visual.transform.localScale=scale;
-                var sprite=visual.GetComponent<SpriteRenderer>();
-                if(sprite!=null)sprite.color=Color.white;
-                if(visual.GetComponent<Collider>()==null)visual.AddComponent<BoxCollider>();
-            }
-            else
-            {
-                visual=GameObject.CreatePrimitive(fallbackShape);
-                visual.transform.SetParent(parent,true);
-                visual.transform.position=position;
-                visual.transform.localScale=scale;
-                ApplyColor(visual.GetComponent<Renderer>(),fallbackColor);
-            }
+            var visual = new GameObject(assetKey);
+            visual.transform.SetParent(parent, true);
+            visual.transform.position = position;
+            var collider = visual.AddComponent<BoxCollider>();
+            collider.size = new Vector3(Mathf.Max(.5f, scale.x), Mathf.Max(.5f, scale.y), Mathf.Max(.5f, scale.z));
+            WorldVisualFactory.Build(visual.transform, assetKey, scale, fallbackColor, _terrainMaterial);
             return visual;
         }
 
