@@ -61,7 +61,10 @@ namespace WildForge.World
                 if (!wanted.Contains(pair.Key)) remove.Add(pair.Key);
             foreach (var coordinate in remove)
             {
-                Destroy(_loaded[coordinate]);
+                var chunk = _loaded[coordinate];
+                var filter = chunk.GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null) Destroy(filter.sharedMesh);
+                Destroy(chunk);
                 _loaded.Remove(coordinate);
             }
         }
@@ -95,7 +98,8 @@ namespace WildForge.World
                 var index = z * side + x;
                 var worldX = offsetX + (float)x / resolution * chunkSize;
                 var worldZ = offsetZ + (float)z / resolution * chunkSize;
-                vertices[index] = new Vector3((float)x / resolution * chunkSize, SampleHeight(worldX, worldZ), (float)z / resolution * chunkSize);
+                var height = SampleHeight(worldX, worldZ);
+                vertices[index] = new Vector3((float)x / resolution * chunkSize, height, (float)z / resolution * chunkSize);
                 uvs[index] = new Vector2((float)x / resolution, (float)z / resolution);
             }
             var t = 0;
@@ -112,7 +116,21 @@ namespace WildForge.World
             mesh.vertices = vertices;
             mesh.uv = uvs;
             mesh.triangles = triangles;
-            mesh.RecalculateNormals();
+            var normals = new Vector3[vertices.Length];
+            var sampleStep = (float)chunkSize / resolution;
+            for (var z = 0; z <= resolution; z++)
+            for (var x = 0; x <= resolution; x++)
+            {
+                var index = z * side + x;
+                var worldX = offsetX + (float)x / resolution * chunkSize;
+                var worldZ = offsetZ + (float)z / resolution * chunkSize;
+                var left = SampleHeight(worldX - sampleStep, worldZ);
+                var right = SampleHeight(worldX + sampleStep, worldZ);
+                var down = SampleHeight(worldX, worldZ - sampleStep);
+                var up = SampleHeight(worldX, worldZ + sampleStep);
+                normals[index] = new Vector3(left - right, sampleStep * 2f, down - up).normalized;
+            }
+            mesh.normals = normals;
             mesh.RecalculateBounds();
             return mesh;
         }
