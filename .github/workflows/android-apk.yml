@@ -32,9 +32,18 @@ jobs:
         shell: bash
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [[ -z "${UNITY_LICENSE}" ]]; then
-            echo "::error::Missing UNITY_LICENSE repository secret. Add the Unity Personal .ulf license file as a GitHub Actions secret named UNITY_LICENSE."
+          missing=0
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required GitHub Actions secret: ${name}"
+              missing=1
+            fi
+          done
+          if [[ "${missing}" -ne 0 ]]; then
+            echo "See docs/ANDROID_BUILD.md for the one-time Unity Personal license setup."
             exit 1
           fi
 
@@ -47,11 +56,14 @@ jobs:
             wildforge-unity-6000.7.1f1-android-
 
       - name: Build Android APK
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: auto
+          containerRegistryImageVersion: 4
           targetPlatform: Android
           buildMethod: WildForge.Editor.WildForgeAndroidBuilder.BuildAndroid
           androidExportType: androidPackage
