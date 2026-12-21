@@ -25,6 +25,11 @@ namespace WildForge.UI
             _interaction = GetComponent<PlayerInteraction>();
         }
 
+        private void Start()
+        {
+            if (_interaction == null) _interaction = GetComponent<PlayerInteraction>();
+        }
+
         private void OnGUI()
         {
             EnsureStyles();
