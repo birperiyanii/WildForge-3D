@@ -181,7 +181,7 @@ namespace WildForge.World
             var chunkMaterial = new Material(_terrainMaterial)
             {
                 name = $"TerrainMaterial_{coordinate.x}_{coordinate.y}",
-                color = biome != null ? biome.MapColor : new Color(0.34f, 0.48f, 0.27f)
+                color = Color.white
             };
             renderer.sharedMaterial = chunkMaterial;
             var mesh = BuildMesh(coordinate);
@@ -196,6 +196,7 @@ namespace WildForge.World
             var side = resolution + 1;
             var vertices = new Vector3[side * side];
             var uvs = new Vector2[vertices.Length];
+            var colors = new Color[vertices.Length];
             var triangles = new int[resolution * resolution * 6];
             var offsetX = coordinate.x * chunkSize;
             var offsetZ = coordinate.y * chunkSize;
@@ -208,6 +209,9 @@ namespace WildForge.World
                 var height = GetSurfaceHeight(worldX, worldZ);
                 vertices[index] = new Vector3((float)x / resolution * chunkSize, height, (float)z / resolution * chunkSize);
                 uvs[index] = new Vector2((float)x / resolution, (float)z / resolution);
+                var tileBiome = GetBiomeAt(worldX, worldZ);
+                var ground = tileBiome == null ? LegacyGroundType.Grass : GetLegacyGroundType(tileBiome.Id, worldX, worldZ);
+                colors[index] = GetGroundColor(ground);
             }
             var t = 0;
             for (var z = 0; z < resolution; z++)
@@ -222,6 +226,7 @@ namespace WildForge.World
             mesh.indexFormat = vertices.Length > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.vertices = vertices;
             mesh.uv = uvs;
+            mesh.colors = colors;
             mesh.triangles = triangles;
             var normals = new Vector3[vertices.Length];
             var sampleStep = (float)chunkSize / resolution;
@@ -242,6 +247,37 @@ namespace WildForge.World
             return mesh;
         }
 
+
+        private static Color GetGroundColor(LegacyGroundType ground)
+        {
+            switch (ground)
+            {
+                case LegacyGroundType.DeepWater: return new Color(.08f,.19f,.30f);
+                case LegacyGroundType.Water: return new Color(.20f,.43f,.56f);
+                case LegacyGroundType.Ice: return new Color(.66f,.82f,.88f);
+                case LegacyGroundType.Lava: return new Color(.72f,.20f,.08f);
+                case LegacyGroundType.Mountain: return new Color(.43f,.42f,.39f);
+                case LegacyGroundType.Cliff: return new Color(.48f,.43f,.37f);
+                case LegacyGroundType.Grass: return new Color(.40f,.57f,.27f);
+                case LegacyGroundType.Forest: return new Color(.24f,.39f,.22f);
+                case LegacyGroundType.Meadow: return new Color(.57f,.69f,.34f);
+                case LegacyGroundType.Leaves: return new Color(.60f,.38f,.18f);
+                case LegacyGroundType.Moss: return new Color(.30f,.40f,.25f);
+                case LegacyGroundType.Snow: return new Color(.84f,.88f,.90f);
+                case LegacyGroundType.Dune: return new Color(.73f,.61f,.38f);
+                case LegacyGroundType.Dry: return new Color(.57f,.47f,.28f);
+                case LegacyGroundType.Mud: return new Color(.37f,.31f,.23f);
+                case LegacyGroundType.Marsh: return new Color(.34f,.44f,.31f);
+                case LegacyGroundType.Jungle: return new Color(.17f,.40f,.24f);
+                case LegacyGroundType.Rocky: return new Color(.48f,.46f,.42f);
+                case LegacyGroundType.Sand: return new Color(.78f,.70f,.53f);
+                case LegacyGroundType.Basalt: return new Color(.27f,.25f,.24f);
+                case LegacyGroundType.Ash: return new Color(.45f,.42f,.40f);
+                case LegacyGroundType.Mycelium: return new Color(.43f,.31f,.48f);
+                case LegacyGroundType.AncientFloor: return new Color(.51f,.48f,.40f);
+                default: return Color.white;
+            }
+        }
 
         private void SpawnBiomeResources(Vector2Int coordinate, GameObject chunk)
         {
