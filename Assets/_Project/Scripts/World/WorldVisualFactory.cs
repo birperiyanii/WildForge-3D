@@ -42,6 +42,41 @@ namespace WildForge.World
                 }
                 return;
             }
+            if (k == "palm" || k == "banana_tree")
+            {
+                var bark = new Color(.42f,.29f,.15f);
+                for (int i=0;i<5;i++)
+                    Part(root,PrimitiveType.Cylinder,new Vector3(w*.035f*i,-h*.36f+i*h*.17f,0),new Vector3(w*.14f,h*.12f,w*.14f),bark,material,-8);
+                for (int i=0;i<7;i++)
+                {
+                    float a=i*Mathf.PI*2f/7f;
+                    var leaf=new GameObject("Frond");
+                    leaf.transform.SetParent(root,false);
+                    leaf.transform.localPosition=new Vector3(w*.14f,h*.40f,0);
+                    leaf.transform.localRotation=Quaternion.Euler(0,i*360f/7f,0);
+                    Part(leaf.transform,PrimitiveType.Sphere,new Vector3(w*.27f,0,0),new Vector3(w*.64f,h*.10f,w*.20f),new Color(.22f,.48f,.15f),material,-12);
+                }
+                return;
+            }
+            if (k.Contains("mushroom") || k.Contains("shroom"))
+            {
+                Part(root,PrimitiveType.Cylinder,new Vector3(0,-h*.12f,0),new Vector3(w*.22f,h*.36f,w*.22f),new Color(.79f,.72f,.57f),material);
+                Part(root,PrimitiveType.Sphere,new Vector3(0,h*.22f,0),new Vector3(w*.90f,h*.28f,w*.90f),baseColor,material);
+                for(int i=0;i<4;i++)
+                {
+                    float a=i*Mathf.PI*.5f;
+                    Part(root,PrimitiveType.Sphere,new Vector3(Mathf.Cos(a)*w*.22f,h*.32f,Mathf.Sin(a)*w*.22f),new Vector3(w*.12f,h*.05f,w*.12f),new Color(.85f,.77f,.64f),material);
+                }
+                return;
+            }
+            if (k.Contains("bush") || k.Contains("berry"))
+            {
+                for(int i=0;i<3;i++)
+                    Part(root,PrimitiveType.Sphere,new Vector3((i-1)*w*.22f,0,0),new Vector3(w*.56f,h*.72f,w*.75f),baseColor*(.85f+i*.1f),material);
+                for(int i=0;i<5;i++)
+                    Part(root,PrimitiveType.Sphere,new Vector3((i-2)*w*.15f,h*.15f,((i%2)*2-1)*w*.29f),new Vector3(w*.12f,h*.13f,w*.12f),new Color(.68f,.17f,.22f),material);
+                return;
+            }
             if (k == "stone") k = "rock";
             bool tree = k.Contains("tree") || k == "oak" || k == "beech" || k.Contains("maple") || k.Contains("birch") || k.Contains("pine") || k.Contains("fir") || k == "palm";
             if (tree)
