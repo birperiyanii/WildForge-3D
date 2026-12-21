@@ -10,6 +10,7 @@ using WildForge.Save;
 using WildForge.Survival;
 using WildForge.UI;
 using WildForge.Farming;
+using WildForge.Ecology;
 
 namespace WildForge.Bootstrap
 {
@@ -34,7 +35,12 @@ namespace WildForge.Bootstrap
             var player = CreatePlayer(clock);
             var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
             streamer.target = player.transform;
+            streamer.worldClock = clock;
             streamer.SetWorldSeed(Guid.NewGuid().GetHashCode());
+            var wildlife = new GameObject("WildlifeSystem").AddComponent<WildlifeSystem>();
+            wildlife.player = player.transform;
+            wildlife.playerVitals = player.GetComponent<SurvivalVitals>();
+            wildlife.world = streamer;
             LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock, streamer);
         }
 
