@@ -566,7 +566,7 @@ namespace WildForge.World
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-            harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
+            harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label); harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
             crown.transform.position=new Vector3(x,surface+height+.45f,z);
