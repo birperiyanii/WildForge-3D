@@ -49,6 +49,46 @@ namespace WildForge.Editor
             AssetDatabase.Refresh();
         }
 
+        public static void ValidateProject()
+        {
+            try
+            {
+                LegacyAssetImportPipeline.EnsureAndImport();
+                EnsureUrp();
+                Directory.CreateDirectory("Assets/Generated");
+                Directory.CreateDirectory("build/Validation");
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                scene.name = "WildForgeBootstrap";
+                if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                    throw new InvalidOperationException("Could not save validation bootstrap scene.");
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64))
+                    throw new InvalidOperationException("Could not switch Unity to Standalone Linux build target.");
+                PlayerSettings.companyName = "Birperiyani";
+                PlayerSettings.productName = "WildForge";
+                PlayerSettings.applicationIdentifier = "com.birperiyani.wildforge";
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
+                var options = new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = "build/Validation/WildForgeValidation.x86_64",
+                    target = BuildTarget.StandaloneLinux64,
+                    options = BuildOptions.StrictMode
+                };
+                var report = BuildPipeline.BuildPlayer(options);
+                if (report.summary.result != BuildResult.Succeeded)
+                    throw new InvalidOperationException("Unity validation build failed: " + report.summary.result +
+                        "; errors=" + report.summary.totalErrors);
+                Debug.Log("WILDFORGE_UNITY_VALIDATION_OK errors=" + report.summary.totalErrors);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
+        }
+
         public static void BuildAndroid()
         {
             try
