@@ -1,5 +1,6 @@
 using UnityEngine;
 using WildForge.Interaction;
+using WildForge.Input;
 using WildForge.Items;
 using WildForge.Player;
 using WildForge.World;
@@ -38,6 +39,7 @@ namespace WildForge.Bootstrap
             player.AddComponent<CharacterController>();
             player.AddComponent<PlayerInventory>();
             var motor = player.AddComponent<PlayerMotorCamera>();
+            player.AddComponent<MobileTouchControls>();
             var interaction = player.AddComponent<PlayerInteraction>();
             interaction.viewCamera = motor.playerCamera;
             interaction.inventory = player.GetComponent<PlayerInventory>();
