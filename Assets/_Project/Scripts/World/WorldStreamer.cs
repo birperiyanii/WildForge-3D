@@ -533,7 +533,8 @@ namespace WildForge.World
             switch (biome)
             {
                 case SurfaceBiomeId.Desert:
-                case SurfaceBiomeId.RedCanyon: return "dry";
+                case SurfaceBiomeId.RedCanyon:
+                case SurfaceBiomeId.Ashlands: return "dry";
                 case SurfaceBiomeId.SnowyForest:
                 case SurfaceBiomeId.SnowyMountains:
                 case SurfaceBiomeId.Tundra: return "frozen";
