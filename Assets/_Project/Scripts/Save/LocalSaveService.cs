@@ -92,7 +92,7 @@ namespace WildForge.Save
                     if (clock != null) clock.Restore(data.worldClock);
                     if (streamer != null)
                     {
-                        if (data.worldSeed != 0) streamer.worldSeed = data.worldSeed;
+                        if (data.worldSeed != 0) streamer.SetWorldSeed(data.worldSeed);
                         streamer.RestoreDepletedResources(data.depletedWorldResources);
                         streamer.RestoreResourceRegrowth(data.resourceRegrowth);
                     }
