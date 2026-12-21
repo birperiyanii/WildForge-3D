@@ -36,6 +36,7 @@ namespace WildForge.World
         private readonly HashSet<string> _depletedResourceIds = new();
         private readonly List<ResourceRegrowSnapshot> _resourceRegrowth = new();
         private Material _terrainMaterial;
+        private Material _modelMaterial;
         private BiomeCatalog _runtimeBiomeCatalog;
         private MaterialPropertyBlock _propertyBlock;
         private bool _ownsRuntimeCatalog;
@@ -50,6 +51,9 @@ namespace WildForge.World
             if (shader == null) shader = Shader.Find("WildForge/WorldTerrain");
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
             _terrainMaterial.SetTexture("_MainTex", TerrainGrain.Create());
+            var modelShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (modelShader == null) modelShader = Shader.Find("Standard");
+            _modelMaterial = new Material(modelShader) { name = "World Model Material", color = Color.white };
             _propertyBlock = new MaterialPropertyBlock();
             if (worldClock == null) worldClock = FindObjectOfType<WorldClock>();
             RebuildSeedStreams();
@@ -625,7 +629,7 @@ namespace WildForge.World
             visual.transform.position = position;
             var collider = visual.AddComponent<BoxCollider>();
             collider.size = new Vector3(Mathf.Max(.5f, scale.x), Mathf.Max(.5f, scale.y), Mathf.Max(.5f, scale.z));
-            WorldVisualFactory.Build(visual.transform, assetKey, scale, fallbackColor, _terrainMaterial);
+            WorldVisualFactory.Build(visual.transform, assetKey, scale, fallbackColor, _modelMaterial);
             return visual;
         }
 
@@ -699,7 +703,7 @@ namespace WildForge.World
         {
             if(renderer==null)return;
             if(renderer is SpriteRenderer spriteRenderer){spriteRenderer.color=Color.white;return;}
-            renderer.sharedMaterial=_terrainMaterial;
+            renderer.sharedMaterial=_modelMaterial;
             renderer.GetPropertyBlock(_propertyBlock);
             _propertyBlock.SetColor("_BaseColor",color);
             _propertyBlock.SetColor("_Color",color);
@@ -727,6 +731,7 @@ namespace WildForge.World
                     Destroy(renderer.sharedMaterial);
             }
             if (_terrainMaterial != null) { var grain = _terrainMaterial.GetTexture("_MainTex"); if (grain != null) Destroy(grain); Destroy(_terrainMaterial); }
+            if (_modelMaterial != null) Destroy(_modelMaterial);
             if (_ownsRuntimeCatalog && _runtimeBiomeCatalog != null) Destroy(_runtimeBiomeCatalog);
         }
     }
