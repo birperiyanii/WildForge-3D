@@ -21,6 +21,7 @@ namespace WildForge.World
 
         private readonly Dictionary<Vector2Int, GameObject> _loaded = new();
         private readonly Dictionary<Vector2Int, BiomeDefinition> _biomeCache = new();
+        private readonly HashSet<string> _depletedResourceIds = new();
         private Material _terrainMaterial;
         private BiomeCatalog _runtimeBiomeCatalog;
         private MaterialPropertyBlock _propertyBlock;
@@ -66,6 +67,23 @@ namespace WildForge.World
             if (biome != null && biome.Id == SurfaceBiomeId.Mountains)
                 height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
             return height;
+        }
+
+        public bool IsResourceDepleted(string resourceId) => !string.IsNullOrEmpty(resourceId) && _depletedResourceIds.Contains(resourceId);
+
+        public void MarkResourceDepleted(string resourceId)
+        {
+            if (!string.IsNullOrEmpty(resourceId)) _depletedResourceIds.Add(resourceId);
+        }
+
+        public List<string> CaptureDepletedResources() => new List<string>(_depletedResourceIds);
+
+        public void RestoreDepletedResources(List<string> resourceIds)
+        {
+            _depletedResourceIds.Clear();
+            if (resourceIds == null) return;
+            foreach (var id in resourceIds)
+                if (!string.IsNullOrWhiteSpace(id)) _depletedResourceIds.Add(id);
         }
 
         public BiomeDefinition GetBiomeAt(float worldX, float worldZ)
@@ -239,24 +257,27 @@ namespace WildForge.World
             {
                 var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateTree(chunk.transform,x,z,treeName,trunkColor,leafColor,random);
+                CreateTree(chunk.transform,x,z,treeName,trunkColor,leafColor,random,ResourceId(coordinate,"tree",i));
             }
             for(var i=0;i<rockCount;i++)
             {
                 var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateRock(chunk.transform,x,z,random);
+                CreateRock(chunk.transform,x,z,random,ResourceId(coordinate,"rock",i));
             }
             for(var i=0;i<bushCount;i++)
             {
                 var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateForage(chunk.transform,x,z,biome.Id);
+                CreateForage(chunk.transform,x,z,biome.Id,ResourceId(coordinate,"forage",i));
             }
         }
 
-        private void CreateTree(Transform parent,float x,float z,string label,Color trunkColor,Color leafColor,System.Random random)
+        private string ResourceId(Vector2Int coordinate,string kind,int index) => $"{worldSeed}:{coordinate.x}:{coordinate.y}:{kind}:{index}";
+
+        private void CreateTree(Transform parent,float x,float z,string label,Color trunkColor,Color leafColor,System.Random random,string resourceId)
         {
+            if (IsResourceDepleted(resourceId)) return;
             var height=Mathf.Lerp(2.4f,4.2f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -266,6 +287,7 @@ namespace WildForge.World
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId="wood"; harvest.yield=label=="Bamboo"?2:4; harvest.hitsRequired=4; harvest.displayName=label;
+            harvest.persistentId=resourceId; harvest.worldStreamer=this;
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
             crown.transform.position=new Vector3(x,surface+height+0.45f,z);
@@ -274,8 +296,9 @@ namespace WildForge.World
             ApplyColor(crown.GetComponent<Renderer>(),leafColor);
         }
 
-        private void CreateRock(Transform parent,float x,float z,System.Random random)
+        private void CreateRock(Transform parent,float x,float z,System.Random random,string resourceId)
         {
+            if (IsResourceDepleted(resourceId)) return;
             var size=Mathf.Lerp(0.55f,1.35f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
             var rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -285,10 +308,12 @@ namespace WildForge.World
             ApplyColor(rock.GetComponent<Renderer>(),new Color(0.43f,0.44f,0.46f));
             var harvest=rock.AddComponent<HarvestableNode>();
             harvest.itemId="stone"; harvest.yield=3; harvest.hitsRequired=3; harvest.displayName="Stone Deposit";
+            harvest.persistentId=resourceId; harvest.worldStreamer=this;
         }
 
-        private void CreateForage(Transform parent,float x,float z,SurfaceBiomeId biomeId)
+        private void CreateForage(Transform parent,float x,float z,SurfaceBiomeId biomeId,string resourceId)
         {
+            if (IsResourceDepleted(resourceId)) return;
             var mushroom=biomeId==SurfaceBiomeId.MushroomWoods;
             var bush=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             bush.name=mushroom?"Mushroom Cluster":"Berry Bush"; bush.transform.SetParent(parent,true);
@@ -297,6 +322,7 @@ namespace WildForge.World
             ApplyColor(bush.GetComponent<Renderer>(),mushroom?new Color(0.62f,0.28f,0.47f):new Color(0.25f,0.43f,0.19f));
             var food=bush.AddComponent<ConsumableNode>();
             food.displayName=bush.name; food.nutrition=mushroom?8f:12f; food.hydration=2f; food.usesRemaining=3;
+            food.persistentId=resourceId; food.worldStreamer=this;
         }
 
         private void ApplyColor(Renderer renderer,Color color)
