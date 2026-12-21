@@ -128,6 +128,21 @@ namespace WildForge.World
                 Part(root, PrimitiveType.Sphere, new Vector3(w*.23f,-h*.15f,w*.18f), new Vector3(w*.48f,h*.55f,w*.50f), baseColor*.85f, material);
                 return;
             }
+            if (k == "cactus")
+            {
+                var green=new Color(.22f,.48f,.24f);
+                Part(root,PrimitiveType.Capsule,Vector3.zero,new Vector3(w*.27f,h*.85f,w*.27f),green,material);
+                Part(root,PrimitiveType.Capsule,new Vector3(w*.22f,-h*.03f,0),new Vector3(w*.16f,h*.40f,w*.16f),green,material,-20);
+                Part(root,PrimitiveType.Capsule,new Vector3(-w*.22f,h*.10f,0),new Vector3(w*.16f,h*.35f,w*.16f),green,material,20);
+                return;
+            }
+            if (k == "ancient_pillar" || k == "ruin_statue")
+            {
+                Part(root,PrimitiveType.Cube,new Vector3(0,-h*.38f,0),new Vector3(w*.85f,h*.20f,w*.85f),baseColor*.8f,material);
+                Part(root,PrimitiveType.Cylinder,new Vector3(0,0,0),new Vector3(w*.40f,h*.40f,w*.40f),baseColor,material);
+                Part(root,PrimitiveType.Cube,new Vector3(0,h*.36f,0),new Vector3(w*.65f,h*.15f,w*.65f),baseColor*1.1f,material);
+                return;
+            }
             if (k.Contains("grass") || k.Contains("fern") || k.Contains("reeds") || k.Contains("cactus"))
             {
                 for (int i=0;i<5;i++)
