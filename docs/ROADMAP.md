@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-The complete product target is **WildForge-Survival v1.0.0.3.3** at commit `efdcecf6572859d8bebf38c6f2b4e0776531435b`. The feature-by-feature 3D adaptation register is [LEGACY_FEATURE_ADAPTATION.md](LEGACY_FEATURE_ADAPTATION.md).
+The complete product target is **WildForge-Survival v1.0.0.3.3** at commit `efdcecf6572859d8bebf38c6f2b4e0776531435b`. The feature-by-feature 3D adaptation register is [LEGACY_FEATURE_ADAPTATION.md](LEGACY_FEATURE_ADAPTATION.md), with implementation status and acceptance evidence in [FEATURE_TRACEABILITY.md](FEATURE_TRACEABILITY.md).
 
 The milestones below sequence implementation by dependency. They do **not** define a reduced game scope. Every source feature remains in the final target unless the register explicitly identifies it as absent or unimplemented in the source.
 
@@ -12,16 +12,21 @@ The milestones below sequence implementation by dependency. They do **not** defi
 - [x] Feature source release pinned.
 - [x] Full adaptation register documented.
 - [x] Game design and technical architecture baseline recorded.
+- [x] Feature traceability and acceptance vocabulary added.
+- [x] Initial Unity runtime code scaffold committed.
 - [ ] Verify clean Unity Editor import and Android toolchain.
 
 ## 0.2.0 — 3D core vertical slice
 
-- [ ] Player controller and first-/third-person camera switching.
+- [x] Initial keyboard/mouse player controller and first-/third-person camera toggle code committed (not yet Editor-tested).
+- [x] Initial seeded height sampling, terrain mesh generation, and bounded chunk streaming code committed (not yet seam/performance-tested).
+- [x] Basic resource interaction and harvesting code committed (not yet gameplay-tested).
+- [x] Initial stack inventory model and local player/inventory JSON save code committed (not yet migration/recovery-tested).
+- [x] Editor menu command added to generate a test scene and register it in Build Settings.
 - [ ] Mobile touch input and camera controls.
-- [ ] Seeded terrain, chunk coordinates, streaming, and safe spawn.
-- [ ] Basic forest environment, collision, interaction, gathering, and resource drops.
-- [ ] Minimal inventory loop and local save/load.
-- [ ] Android development build and device profiling.
+- [ ] Production terrain/material setup, biome-aware generation, collision validation, and safe spawn.
+- [ ] Full inventory UI, item definitions, pickup feedback, and persistent chunk edits.
+- [ ] Android development build and physical-device profiling.
 
 ## 0.3.0 — World and survival foundations
 
