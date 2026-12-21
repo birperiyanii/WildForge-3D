@@ -13,6 +13,8 @@ namespace WildForge.Interaction
         private int _hits;
         [HideInInspector] public string persistentId;
         [HideInInspector] public WorldStreamer worldStreamer;
+        [HideInInspector] public string sourceKind;
+        [HideInInspector] public float regrowSeconds = -1f;
 
         public bool TryHarvest(PlayerInventory inventory)
         {
@@ -22,7 +24,7 @@ namespace WildForge.Interaction
             var accepted = inventory.Add(itemId, yield);
             if (accepted >= yield)
             {
-                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId);
+                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId, sourceKind, regrowSeconds, transform.position);
                 Destroy(gameObject);
             }
             else
