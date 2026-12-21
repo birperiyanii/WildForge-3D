@@ -21,8 +21,8 @@ This document links every legacy feature family to its 3D implementation area an
 | Seeded height sampling | World generation | In Progress | deterministic automated test |
 | Terrain mesh chunk creation | World runtime | In Progress | scene/play-mode test and seam test |
 | Bounded chunk streaming | Streaming | In Progress | travel/unload/reload test, profiling |
-| CharacterController movement | Player | In Progress | collision, slopes, mobile controls |
-| First/third-person camera toggle | Player presentation | In Progress | camera obstruction and device test |
+| CharacterController movement | Player | In Progress | collision, slopes, mobile device test |
+| First/third-person camera toggle | Player presentation | In Progress | camera obstruction and device test |\n| Android touch joystick, look drag, jump, interact, camera toggle | Input and Player | In Progress | multi-touch behavior, safe-area layout, physical device test |
 | Resource node harvesting | Interaction | In Progress | tool gates, hit feedback, persistence |
 | Item stack inventory model | Items | In Progress | split/merge/swap/capacity tests |
 | Versioned player/inventory JSON | Save | In Progress | recovery, migration and corruption tests |
