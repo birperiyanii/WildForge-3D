@@ -17,30 +17,14 @@ namespace WildForge.Interaction
             _hits++;
             if (_hits < hitsRequired) return true;
             var accepted = inventory.Add(itemId, yield);
-            if (accepted > 0) Destroy(gameObject);
-            else _hits = hitsRequired - 1;
+            if (accepted >= yield) Destroy(gameObject);
+            else
+            {
+                yield -= accepted;
+                _hits = 0;
+            }
             return accepted > 0;
         }
     }
 
-    public sealed class PlayerInteraction : MonoBehaviour
-    {
-        public Camera viewCamera;
-        public PlayerInventory inventory;
-        [Min(1f)] public float reach = 3.2f;
-
-        private void Awake()
-        {
-            if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>();
-            if (inventory == null) inventory = GetComponent<PlayerInventory>();
-        }
-
-        private void Update()
-        {
-            if (!Input.GetKeyDown(KeyCode.E) || viewCamera == null) return;
-            if (!Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, reach)) return;
-            var node = hit.collider.GetComponentInParent<HarvestableNode>();
-            if (node != null) node.TryHarvest(inventory);
-        }
-    }
 }
