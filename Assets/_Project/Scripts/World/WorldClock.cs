@@ -20,6 +20,7 @@ namespace WildForge.World
         public Light sun;
 
         public float NormalizedTime => hour / 24f;
+        public float ElapsedGameSeconds => Mathf.Max(0, dayNumber - 1) * realSecondsPerGameDay + hour / 24f * realSecondsPerGameDay;
         public string TimeLabel => $"{Mathf.FloorToInt(hour):00}:{Mathf.FloorToInt((hour % 1f) * 60f):00}";
 
         private void Update()
