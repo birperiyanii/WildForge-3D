@@ -152,6 +152,10 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
             new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"pebble",.02f), new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"palm",.04f),
             new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"fruit_bush",.015f), new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"tall_grass",.05f),
 
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"palm",.05f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"coconut",.01f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"pebble",.01f),
+
             // Deep Mire
             new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"swamp_tree",.07f), new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"reeds",.06f),
             new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"toxic_shroom",.015f), new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"lily",.01f),
