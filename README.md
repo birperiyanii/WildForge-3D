@@ -27,10 +27,10 @@ The repository now includes an early runtime scaffold for:
 - keyboard/mouse movement plus an initial Android touch joystick, look drag, jump, interaction and camera-toggle adapter;
 - first-/third-person camera switching and third-person obstruction handling;
 - simple resource harvesting and stack-based inventory data;
-- initial health, hunger, thirst, energy, body temperature and wetness values;
+- initial health, hunger, thirst, energy, body temperature and wetness values, plus berry/water recovery interactions;
 - a day/night clock with sun/ambient-light updates;
-- versioned local persistence for player position, inventory, survival values and day/time;
-- development-only needs HUD and an Editor command that creates a test scene and adds it to Build Settings.
+- versioned local persistence for player position, inventory, survival values, day/time and procedural seed, with 30-second autosave and backup recovery;
+- in-game prototype HUD for survival and gathered resources, plus an Editor build entry point that creates the bootstrap scene for Android CI.
 
 This is engineering foundation code only. It has not yet been imported, compiled, play-tested in Unity, profiled on Android, or built as an APK. Production touch UI, full content catalogues, persistent chunk edits, complete survival/environment coupling, crafting, AI, and networking are not implemented yet. The initial touch, survival, and time systems are scaffolds awaiting Unity compilation and device testing.
 
