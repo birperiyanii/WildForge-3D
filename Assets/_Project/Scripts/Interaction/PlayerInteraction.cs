@@ -2,6 +2,7 @@ using UnityEngine;
 using WildForge.Input;
 using WildForge.Items;
 using WildForge.Survival;
+using WildForge.Farming;
 
 namespace WildForge.Interaction
 {
@@ -10,6 +11,7 @@ namespace WildForge.Interaction
         public Camera viewCamera;
         public PlayerInventory inventory;
         public SurvivalVitals vitals;
+        public FarmingSystem farming;
         [Min(1f)] public float reach = 3.2f;
         public string StatusMessage { get; private set; }
         private float _statusTimer;
@@ -19,6 +21,7 @@ namespace WildForge.Interaction
             if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>();
             if (inventory == null) inventory = GetComponent<PlayerInventory>();
             if (vitals == null) vitals = GetComponent<SurvivalVitals>();
+            if (farming == null) farming = GetComponent<FarmingSystem>();
         }
 
         private void Update()
@@ -34,6 +37,12 @@ namespace WildForge.Interaction
             if (!Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, reach))
             {
                 ShowMessage("No target in reach");
+                return;
+            }
+
+            if (farming != null && farming.TryInteract(hit, out var farmMessage))
+            {
+                ShowMessage(farmMessage);
                 return;
             }
 
