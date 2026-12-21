@@ -28,8 +28,8 @@ namespace WildForge.Bootstrap
             var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
             streamer.target = player.transform;
             streamer.worldSeed = 20261221;
-            CreateResourceNode(new Vector3(3f, 2f, 5f), "Tree", "wood", 4, new Color(0.25f, 0.48f, 0.18f));
-            CreateResourceNode(new Vector3(-3f, 1.2f, 4f), "Stone Deposit", "stone", 3, new Color(0.42f, 0.43f, 0.46f));
+            CreateResourceNode(streamer, new Vector2(3f, 5f), "Tree", "wood", 4, new Color(0.25f, 0.48f, 0.18f));
+            CreateResourceNode(streamer, new Vector2(-3f, 4f), "Stone Deposit", "stone", 3, new Color(0.42f, 0.43f, 0.46f));
             LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock);
         }
 
@@ -43,7 +43,7 @@ namespace WildForge.Bootstrap
             player.AddComponent<CharacterController>();
             player.AddComponent<PlayerInventory>();
             player.AddComponent<SurvivalVitals>();
-            player.AddComponent<SurvivalDebugHud>();
+            player.AddComponent<PrototypeGameHud>();
             var motor = player.AddComponent<PlayerMotorCamera>();
             player.AddComponent<MobileTouchControls>();
             var interaction = player.AddComponent<PlayerInteraction>();
@@ -52,12 +52,15 @@ namespace WildForge.Bootstrap
             return player;
         }
 
-        private static void CreateResourceNode(Vector3 position, string label, string itemId, int yield, Color color)
+        private static void CreateResourceNode(WorldStreamer streamer, Vector2 xz, string label, string itemId, int yield, Color color)
         {
             var node = GameObject.CreatePrimitive(label == "Tree" ? PrimitiveType.Cylinder : PrimitiveType.Sphere);
             node.name = label;
-            node.transform.position = position;
-            node.transform.localScale = label == "Tree" ? new Vector3(0.9f, 2.2f, 0.9f) : Vector3.one * 1.4f;
+            var isTree = label == "Tree";
+            var scale = isTree ? new Vector3(0.9f, 2.2f, 0.9f) : Vector3.one * 1.4f;
+            var surface = streamer.GetSurfaceHeight(xz.x, xz.y);
+            node.transform.position = new Vector3(xz.x, surface + (isTree ? 2.2f : 0.7f), xz.y);
+            node.transform.localScale = scale;
             var shader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null
                 ? Shader.Find("Standard")
                 : Shader.Find("Universal Render Pipeline/Lit");
