@@ -22,6 +22,10 @@ namespace WildForge.Bootstrap
 
         private void Start()
         {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
             var sun = CreateLighting();
             var clock = new GameObject("WorldClock").AddComponent<WorldClock>();
             clock.sun = sun;
