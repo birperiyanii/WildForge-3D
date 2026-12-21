@@ -39,6 +39,8 @@ namespace WildForge.World
             if (target != null && WorldToChunk(target.position) != _lastCenter) RefreshChunks(false);
         }
 
+        public float GetSurfaceHeight(float worldX, float worldZ) => SampleHeight(worldX, worldZ);
+
         private Vector2Int WorldToChunk(Vector3 position) =>
             new(Mathf.FloorToInt(position.x / chunkSize), Mathf.FloorToInt(position.z / chunkSize));
 
