@@ -578,8 +578,9 @@ namespace WildForge.World
                 case "winter_bush": case "fruit_bush": case "bush":
                     CreateForage(parent,x,z,kind,kind=="winter_bush"?"winter_berry":kind=="fruit_bush"?"tropical_fruit":"berry",resourceId); return;
                 case "mushroom": CreateForage(parent,x,z,kind,"mushroom",resourceId); return;
-                case "glow_mushroom": CreateForage(parent,x,z,kind,"glow_mushroom",resourceId); return;
-                case "mushroom_purple": case "toxic_shroom": CreateForage(parent,x,z,kind,"toxic_mushroom",resourceId); return;
+                case "glow_mushroom": CreateHarvestable(parent,x,z,kind,"glow_mushroom",1,1,new Color(.28f,.68f,.82f),random,resourceId); return;
+                case "mushroom_purple": CreateHarvestable(parent,x,z,kind,"purple_mushroom",1,1,new Color(.48f,.18f,.58f),random,resourceId); return;
+                case "toxic_shroom": CreateHarvestable(parent,x,z,kind,"toxic_mushroom",1,1,new Color(.62f,.12f,.18f),random,resourceId); return;
                 case "ancient_pillar": case "ruin_statue": case "artifact_pile":
                     CreateDecoration(parent,x,z,kind,resourceId); return;
             }
