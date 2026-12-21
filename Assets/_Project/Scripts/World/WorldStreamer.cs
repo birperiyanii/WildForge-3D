@@ -46,11 +46,10 @@ namespace WildForge.World
 
         private void Awake()
         {
-            var shader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null
-                ? Shader.Find("Standard")
-                : Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
+            var shader = Resources.Load<Shader>("WorldTerrain");
+            if (shader == null) shader = Shader.Find("WildForge/WorldTerrain");
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
+            _terrainMaterial.SetTexture("_MainTex", TerrainGrain.Create());
             _propertyBlock = new MaterialPropertyBlock();
             if (worldClock == null) worldClock = FindObjectOfType<WorldClock>();
             RebuildSeedStreams();
@@ -335,7 +334,7 @@ namespace WildForge.World
                 var worldZ = offsetZ + (float)z / resolution * chunkSize;
                 var height = GetSurfaceHeight(worldX, worldZ);
                 vertices[index] = new Vector3((float)x / resolution * chunkSize, height, (float)z / resolution * chunkSize);
-                uvs[index] = new Vector2((float)x / resolution, (float)z / resolution);
+                uvs[index] = new Vector2(worldX / 3f, worldZ / 3f);
                 var tileBiome = GetBiomeAt(worldX, worldZ);
                 var ground = tileBiome == null ? LegacyGroundType.Grass : GetLegacyGroundType(tileBiome.Id, worldX, worldZ);
                 colors[index] = GetGroundColor(ground);
@@ -727,7 +726,7 @@ namespace WildForge.World
                 if (renderer != null && renderer.sharedMaterial != null && renderer.sharedMaterial != _terrainMaterial)
                     Destroy(renderer.sharedMaterial);
             }
-            if (_terrainMaterial != null) Destroy(_terrainMaterial);
+            if (_terrainMaterial != null) { var grain = _terrainMaterial.GetTexture("_MainTex"); if (grain != null) Destroy(grain); Destroy(_terrainMaterial); }
             if (_ownsRuntimeCatalog && _runtimeBiomeCatalog != null) Destroy(_runtimeBiomeCatalog);
         }
     }
