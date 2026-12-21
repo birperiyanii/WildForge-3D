@@ -10,22 +10,23 @@ namespace WildForge.Save
     [Serializable]
     public sealed class PlayerSaveData
     {
-        public int schemaVersion = 3;
+        public int schemaVersion = 4;
         public string worldId = "default-world";
         public Vector3 playerPosition;
         public InventorySnapshot inventory;
         public SurvivalSnapshot survival;
         public WorldClockSnapshot worldClock;
+        public int worldSeed;
     }
 
     public static class LocalSaveService
     {
-        private const int CurrentSchemaVersion = 3;
+        private const int CurrentSchemaVersion = 4;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
         private static string BackupPath => SavePath + ".bak";
         private static string TemporaryPath => SavePath + ".tmp";
 
-        public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world", SurvivalVitals vitals = null, WorldClock clock = null)
+        public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world", SurvivalVitals vitals = null, WorldClock clock = null, WorldStreamer streamer = null)
         {
             if (player == null || inventory == null) return false;
             try
@@ -37,7 +38,8 @@ namespace WildForge.Save
                     playerPosition = player.position,
                     inventory = inventory.Capture(),
                     survival = vitals != null ? vitals.Capture() : null,
-                    worldClock = clock != null ? clock.Capture() : null
+                    worldClock = clock != null ? clock.Capture() : null,
+                    worldSeed = streamer != null ? streamer.worldSeed : 0
                 };
                 File.WriteAllText(TemporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
@@ -62,7 +64,7 @@ namespace WildForge.Save
             }
         }
 
-        public static bool Load(Transform player, PlayerInventory inventory, SurvivalVitals vitals = null, WorldClock clock = null)
+        public static bool Load(Transform player, PlayerInventory inventory, SurvivalVitals vitals = null, WorldClock clock = null, WorldStreamer streamer = null)
         {
             if (player == null || inventory == null) return false;
             var candidates = new[] { SavePath, BackupPath };
@@ -83,6 +85,7 @@ namespace WildForge.Save
                     inventory.Restore(data.inventory);
                     if (vitals != null) vitals.Restore(data.survival);
                     if (clock != null) clock.Restore(data.worldClock);
+                    if (streamer != null && data.worldSeed != 0) streamer.worldSeed = data.worldSeed;
                     if (candidate == BackupPath && !File.Exists(SavePath))
                         File.Copy(BackupPath, SavePath, true);
                     return true;
