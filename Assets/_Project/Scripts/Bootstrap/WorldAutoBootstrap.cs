@@ -38,12 +38,18 @@ namespace WildForge.Bootstrap
 
         private static GameObject CreatePlayer()
         {
-            var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            player.name = "Player";
+            var player = new GameObject("Player");
             player.tag = "Player";
             player.transform.position = new Vector3(0f, 8f, 0f);
-            Destroy(player.GetComponent<Collider>());
-            player.AddComponent<CharacterController>();
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            body.transform.SetParent(player.transform, false);
+            body.transform.localPosition = Vector3.up;
+            Destroy(body.GetComponent<Collider>());
+            var controller = player.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = 0.35f;
+            controller.center = Vector3.up * 0.9f;
             player.AddComponent<PlayerInventory>();
             player.AddComponent<SurvivalVitals>();
             player.AddComponent<PrototypeGameHud>();
