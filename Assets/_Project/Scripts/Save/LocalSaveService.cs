@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using WildForge.Items;
 using WildForge.Survival;
@@ -10,18 +11,19 @@ namespace WildForge.Save
     [Serializable]
     public sealed class PlayerSaveData
     {
-        public int schemaVersion = 4;
+        public int schemaVersion = 5;
         public string worldId = "default-world";
         public Vector3 playerPosition;
         public InventorySnapshot inventory;
         public SurvivalSnapshot survival;
         public WorldClockSnapshot worldClock;
         public int worldSeed;
+        public List<string> depletedWorldResources = new List<string>();
     }
 
     public static class LocalSaveService
     {
-        private const int CurrentSchemaVersion = 4;
+        private const int CurrentSchemaVersion = 5;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
         private static string BackupPath => SavePath + ".bak";
         private static string TemporaryPath => SavePath + ".tmp";
@@ -39,7 +41,8 @@ namespace WildForge.Save
                     inventory = inventory.Capture(),
                     survival = vitals != null ? vitals.Capture() : null,
                     worldClock = clock != null ? clock.Capture() : null,
-                    worldSeed = streamer != null ? streamer.worldSeed : 0
+                    worldSeed = streamer != null ? streamer.worldSeed : 0,
+                    depletedWorldResources = streamer != null ? streamer.CaptureDepletedResources() : new List<string>()
                 };
                 File.WriteAllText(TemporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
@@ -85,7 +88,11 @@ namespace WildForge.Save
                     inventory.Restore(data.inventory);
                     if (vitals != null) vitals.Restore(data.survival);
                     if (clock != null) clock.Restore(data.worldClock);
-                    if (streamer != null && data.worldSeed != 0) streamer.worldSeed = data.worldSeed;
+                    if (streamer != null)
+                    {
+                        if (data.worldSeed != 0) streamer.worldSeed = data.worldSeed;
+                        streamer.RestoreDepletedResources(data.depletedWorldResources);
+                    }
                     if (candidate == BackupPath && !File.Exists(SavePath))
                         File.Copy(BackupPath, SavePath, true);
                     return true;
