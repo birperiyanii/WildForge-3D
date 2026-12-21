@@ -33,6 +33,16 @@ namespace WildForge.World
         {
             float h = Mathf.Max(.5f, scale.y), w = Mathf.Max(.5f, scale.x);
             string k = key.ToLowerInvariant();
+            if (k == "wood")
+            {
+                for (int i=0;i<3;i++)
+                {
+                    var pos=new Vector3((i-1)*w*.25f,-h*.15f+(i==1?h*.24f:0),0);
+                    Part(root,PrimitiveType.Cylinder,pos,new Vector3(w*.24f,h*.32f,w*.24f),new Color(.34f,.19f,.08f),material,90);
+                }
+                return;
+            }
+            if (k == "stone") k = "rock";
             bool tree = k.Contains("tree") || k == "oak" || k == "beech" || k.Contains("maple") || k.Contains("birch") || k.Contains("pine") || k.Contains("fir") || k == "palm";
             if (tree)
             {
