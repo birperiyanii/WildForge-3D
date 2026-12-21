@@ -37,6 +37,10 @@ sysinfo.txt
 # Addressables / generated content
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 
+# Generated CI scene and build output
+/Assets/Generated/
+/build/
+
 # Build artifacts
 *.apk
 *.aab
