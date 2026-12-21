@@ -105,8 +105,7 @@ namespace WildForge.World
             new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"tall_grass",.1f), new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"tree",.02f),
             new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"bush",.02f), // Tundra source flora
 new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
-            new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"winter_bush",.025f), new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"fir_snow",.01f),
-            new(SurfaceBiomeId.Tundra, LegacyGroundType.Grass,"moss_patch",.03f),
+            new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"winter_bush",.025f), new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"fir_snow",.01f), new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"pebble",.01f),
 
             // Volcanic
             new(SurfaceBiomeId.Volcanic, LegacyGroundType.Basalt,"obsidian_rock",.03f), new(SurfaceBiomeId.Volcanic, LegacyGroundType.Basalt,"crystal_rock",.008f),
