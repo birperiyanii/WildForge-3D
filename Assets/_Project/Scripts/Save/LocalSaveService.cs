@@ -22,21 +22,41 @@ namespace WildForge.Save
     {
         private const int CurrentSchemaVersion = 3;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
+        private static string BackupPath => SavePath + ".bak";
+        private static string TemporaryPath => SavePath + ".tmp";
 
         public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world", SurvivalVitals vitals = null, WorldClock clock = null)
         {
             if (player == null || inventory == null) return false;
             try
             {
-                var data = new PlayerSaveData { schemaVersion = CurrentSchemaVersion, worldId = worldId, playerPosition = player.position, inventory = inventory.Capture(), survival = vitals != null ? vitals.Capture() : null, worldClock = clock != null ? clock.Capture() : null };
-                var temporaryPath = SavePath + ".tmp";
-                File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
+                var data = new PlayerSaveData
+                {
+                    schemaVersion = CurrentSchemaVersion,
+                    worldId = worldId,
+                    playerPosition = player.position,
+                    inventory = inventory.Capture(),
+                    survival = vitals != null ? vitals.Capture() : null,
+                    worldClock = clock != null ? clock.Capture() : null
+                };
+                File.WriteAllText(TemporaryPath, JsonUtility.ToJson(data, true));
+                if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
                 if (File.Exists(SavePath)) File.Delete(SavePath);
-                File.Move(temporaryPath, SavePath);
+                File.Move(TemporaryPath, SavePath);
+                if (File.Exists(BackupPath)) File.Delete(BackupPath);
                 return true;
             }
             catch (Exception exception)
             {
+                try
+                {
+                    if (!File.Exists(SavePath) && File.Exists(BackupPath))
+                        File.Copy(BackupPath, SavePath, true);
+                }
+                catch (Exception recoveryException)
+                {
+                    Debug.LogError($"WildForge save recovery failed: {recoveryException.Message}");
+                }
                 Debug.LogError($"WildForge save failed: {exception.Message}");
                 return false;
             }
@@ -44,22 +64,35 @@ namespace WildForge.Save
 
         public static bool Load(Transform player, PlayerInventory inventory, SurvivalVitals vitals = null, WorldClock clock = null)
         {
-            if (player == null || inventory == null || !File.Exists(SavePath)) return false;
-            try
+            if (player == null || inventory == null) return false;
+            var candidates = new[] { SavePath, BackupPath };
+            foreach (var candidate in candidates)
             {
-                var data = JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.schemaVersion > CurrentSchemaVersion) return false;
-                player.position = data.playerPosition;
-                inventory.Restore(data.inventory);
-                if (vitals != null) vitals.Restore(data.survival);
-                if (clock != null) clock.Restore(data.worldClock);
-                return true;
+                if (!File.Exists(candidate)) continue;
+                try
+                {
+                    var data = JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(candidate));
+                    if (data == null || data.schemaVersion < 1 || data.schemaVersion > CurrentSchemaVersion)
+                        continue;
+                    if (float.IsNaN(data.playerPosition.x) || float.IsInfinity(data.playerPosition.x) ||
+                        float.IsNaN(data.playerPosition.y) || float.IsInfinity(data.playerPosition.y) ||
+                        float.IsNaN(data.playerPosition.z) || float.IsInfinity(data.playerPosition.z))
+                        continue;
+
+                    player.position = data.playerPosition;
+                    inventory.Restore(data.inventory);
+                    if (vitals != null) vitals.Restore(data.survival);
+                    if (clock != null) clock.Restore(data.worldClock);
+                    if (candidate == BackupPath && !File.Exists(SavePath))
+                        File.Copy(BackupPath, SavePath, true);
+                    return true;
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"WildForge could not load save candidate '{candidate}': {exception.Message}");
+                }
             }
-            catch (Exception exception)
-            {
-                Debug.LogError($"WildForge load failed: {exception.Message}");
-                return false;
-            }
+            return false;
         }
     }
 }
