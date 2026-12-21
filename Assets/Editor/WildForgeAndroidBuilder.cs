@@ -4,6 +4,8 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace WildForge.Editor
 {
@@ -12,10 +14,40 @@ namespace WildForge.Editor
         private const string ScenePath = "Assets/Generated/WildForgeBootstrap.unity";
         private const string OutputPath = "build/Android/WildForge-0.1.0.apk";
 
+        public static void EnsureUrp()
+        {
+            Directory.CreateDirectory("Assets/Settings");
+            AssetDatabase.Refresh();
+
+            const string rendererPath = "Assets/Settings/WildForge_URP_Renderer.asset";
+            const string pipelinePath = "Assets/Settings/WildForge_URP.asset";
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (renderer == null)
+            {
+                renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(renderer, rendererPath);
+            }
+
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null)
+            {
+                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            QualitySettings.renderPipeline = pipeline;
+            EditorUtility.SetDirty(renderer);
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
         public static void BuildAndroid()
         {
             try
             {
+                EnsureUrp();
                 Directory.CreateDirectory("Assets/Generated");
                 Directory.CreateDirectory("build/Android");
 
