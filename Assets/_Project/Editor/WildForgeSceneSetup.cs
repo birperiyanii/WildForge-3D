@@ -15,6 +15,7 @@ namespace WildForge.EditorTools
         [MenuItem("WildForge/Setup First Test Scene")]
         public static void SetupFirstTestScene()
         {
+            WildForge.Editor.WildForgeAndroidBuilder.EnsureUrp();
             Directory.CreateDirectory("Assets/_Project/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var bootstrap = new GameObject("WildForge_RuntimeBootstrap");
