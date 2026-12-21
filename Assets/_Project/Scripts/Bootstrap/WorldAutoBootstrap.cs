@@ -32,7 +32,7 @@ namespace WildForge.Bootstrap
             var player = CreatePlayer();
             var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
             streamer.target = player.transform;
-            streamer.worldSeed = Guid.NewGuid().GetHashCode();
+            streamer.SetWorldSeed(Guid.NewGuid().GetHashCode());
             LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock, streamer);
         }
 
