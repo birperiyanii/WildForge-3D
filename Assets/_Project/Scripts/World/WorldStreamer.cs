@@ -17,7 +17,10 @@ namespace WildForge.World
 
         private void Awake()
         {
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var shader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null
+                ? Shader.Find("Standard")
+                : Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = new Color(0.34f, 0.48f, 0.27f) };
         }
 
