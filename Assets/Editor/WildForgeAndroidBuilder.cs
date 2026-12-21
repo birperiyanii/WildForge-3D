@@ -35,6 +35,12 @@ namespace WildForge.Editor
                 AssetDatabase.CreateAsset(pipeline, pipelinePath);
             }
 
+            pipeline.supportsHDR = false;
+            pipeline.msaaSampleCount = 2;
+            pipeline.renderScale = 1f;
+            pipeline.shadowDistance = 40f;
+            pipeline.maxAdditionalLightsCount = 2;
+
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
             EditorUtility.SetDirty(renderer);
