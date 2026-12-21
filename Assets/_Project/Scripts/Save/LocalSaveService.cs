@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 using WildForge.Items;
+using WildForge.Survival;
 
 namespace WildForge.Save
 {
@@ -12,19 +13,20 @@ namespace WildForge.Save
         public string worldId = "default-world";
         public Vector3 playerPosition;
         public InventorySnapshot inventory;
+        public SurvivalSnapshot survival;
     }
 
     public static class LocalSaveService
     {
-        private const int CurrentSchemaVersion = 1;
+        private const int CurrentSchemaVersion = 2;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
 
-        public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world")
+        public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world", SurvivalVitals vitals = null)
         {
             if (player == null || inventory == null) return false;
             try
             {
-                var data = new PlayerSaveData { schemaVersion = CurrentSchemaVersion, worldId = worldId, playerPosition = player.position, inventory = inventory.Capture() };
+                var data = new PlayerSaveData { schemaVersion = CurrentSchemaVersion, worldId = worldId, playerPosition = player.position, inventory = inventory.Capture(), survival = vitals != null ? vitals.Capture() : null };
                 var temporaryPath = SavePath + ".tmp";
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) File.Delete(SavePath);
@@ -38,7 +40,7 @@ namespace WildForge.Save
             }
         }
 
-        public static bool Load(Transform player, PlayerInventory inventory)
+        public static bool Load(Transform player, PlayerInventory inventory, SurvivalVitals vitals = null)
         {
             if (player == null || inventory == null || !File.Exists(SavePath)) return false;
             try
@@ -47,6 +49,7 @@ namespace WildForge.Save
                 if (data == null || data.schemaVersion > CurrentSchemaVersion) return false;
                 player.position = data.playerPosition;
                 inventory.Restore(data.inventory);
+                if (vitals != null) vitals.Restore(data.survival);
                 return true;
             }
             catch (Exception exception)
