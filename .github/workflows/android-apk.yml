@@ -70,12 +70,14 @@ jobs:
           unzip -t build/Android/WildForge-0.1.0.apk
           unzip -l build/Android/WildForge-0.1.0.apk | grep -q 'lib/arm64-v8a/libil2cpp.so'
           unzip -l build/Android/WildForge-0.1.0.apk | grep -q 'assets/bin/Data/Managed/Metadata/global-metadata.dat'
-          sha256sum build/Android/WildForge-0.1.0.apk
+          sha256sum build/Android/WildForge-0.1.0.apk | tee build/Android/WildForge-0.1.0.apk.sha256
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: WildForge-Android-APK
-          path: build/Android/WildForge-0.1.0.apk
+          path: |
+            build/Android/WildForge-0.1.0.apk
+            build/Android/WildForge-0.1.0.apk.sha256
           if-no-files-found: error
           retention-days: 30
