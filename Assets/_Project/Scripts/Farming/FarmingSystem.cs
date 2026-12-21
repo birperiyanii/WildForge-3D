@@ -168,6 +168,10 @@ namespace WildForge.Farming
             else renderer.material.color = Color.Lerp(new Color(.35f, .24f, .12f), new Color(.25f, .62f, .22f), data.growth);
             // The plot is a thin scaled cube; crop geometry lives in world space
             // so its height is not flattened by the soil transform.
+            string visualKey = string.IsNullOrEmpty(data.cropId) ? "" : data.cropId + (data.growth >= 1f ? ":mature" : ":growing");
+            var marker = root.GetComponent<FarmPlotMarker>();
+            if (marker.VisualKey == visualKey) return;
+            marker.VisualKey = visualKey;
             var old = root.transform.Find("CropVisual");
             if (old != null) Destroy(old.gameObject);
             if (string.IsNullOrEmpty(data.cropId)) return;
@@ -223,5 +227,6 @@ namespace WildForge.Farming
     public sealed class FarmPlotMarker : MonoBehaviour
     {
         public FarmPlotSnapshot Data;
+        public string VisualKey;
     }
 }
