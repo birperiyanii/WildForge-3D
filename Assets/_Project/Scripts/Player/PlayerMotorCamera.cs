@@ -85,13 +85,16 @@ namespace WildForge.Player
         private void ReadMovement()
         {
             var input = Application.isMobilePlatform ? MobileTouchControls.Move :
-                new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical"));
+                new Vector2(
+                    (UnityEngine.Input.GetKey(KeyCode.D) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.A) ? 1f : 0f),
+                    (UnityEngine.Input.GetKey(KeyCode.W) ? 1f : 0f) - (UnityEngine.Input.GetKey(KeyCode.S) ? 1f : 0f)
+                );
             input = Vector2.ClampMagnitude(input, 1f);
             var direction = (transform.right * input.x + transform.forward * input.y) * moveSpeed;
             if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
             var jumpPressed = Application.isMobilePlatform
                 ? MobileTouchControls.JumpPressed
-                : UnityEngine.Input.GetButtonDown("Jump");
+                : UnityEngine.Input.GetKeyDown(KeyCode.Space);
             if (_controller.isGrounded && jumpPressed)
             {
                 var vitals = GetComponent<WildForge.Survival.SurvivalVitals>();
