@@ -701,8 +701,10 @@ namespace WildForge.World
             bush.name=label;
             ApplyColor(bush.GetComponent<Renderer>(),color);
             var food=bush.AddComponent<ConsumableNode>();
-            food.displayName=label; food.nutrition=itemId=="mushroom"?14f:itemId=="toxic_mushroom"?4f:10f;
-            food.hydration=itemId=="berry"?4f:itemId=="tropical_fruit"?8f:0f; food.usesRemaining=1;
+            food.displayName=label;
+            food.nutrition=itemId=="mushroom"?14f:itemId=="toxic_mushroom"?4f:itemId=="winter_berry"?9f:itemId=="tropical_fruit"?12f:10f;
+            food.hydration=itemId=="berry"?4f:itemId=="winter_berry"?3f:itemId=="tropical_fruit"?8f:0f;
+            food.energyRestore=itemId=="glow_mushroom"?45f:0f; food.usesRemaining=1;
             food.persistentId=resourceId; food.worldStreamer=this; food.sourceKind=label; food.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
         }
 
