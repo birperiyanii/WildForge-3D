@@ -34,13 +34,16 @@ namespace WildForge.Items
             return total;
         }
 
-        public int Add(string itemId, int quantity, int maxStack = 99)
+        public int Add(string itemId, int quantity, int maxStack = 0)
         {
             if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0) return 0;
+            if (maxStack <= 0) maxStack = LegacyItemCatalog.GetStackSize(itemId);
             var remaining = quantity;
             foreach (var stack in slots)
             {
-                if (stack == null || stack.itemId != itemId || stack.quantity >= stack.maxStack) continue;
+                if (stack == null || stack.itemId != itemId) continue;
+                stack.maxStack = Mathf.Max(1, maxStack);
+                if (stack.quantity >= stack.maxStack) continue;
                 var moved = Mathf.Min(remaining, stack.maxStack - stack.quantity);
                 stack.quantity += moved;
                 remaining -= moved;
