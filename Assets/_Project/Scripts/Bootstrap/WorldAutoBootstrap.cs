@@ -6,6 +6,7 @@ using WildForge.Player;
 using WildForge.World;
 using WildForge.Save;
 using WildForge.Survival;
+using WildForge.UI;
 
 namespace WildForge.Bootstrap
 {
@@ -40,6 +41,7 @@ namespace WildForge.Bootstrap
             player.AddComponent<CharacterController>();
             player.AddComponent<PlayerInventory>();
             player.AddComponent<SurvivalVitals>();
+            player.AddComponent<SurvivalDebugHud>();
             var motor = player.AddComponent<PlayerMotorCamera>();
             player.AddComponent<MobileTouchControls>();
             var interaction = player.AddComponent<PlayerInteraction>();
