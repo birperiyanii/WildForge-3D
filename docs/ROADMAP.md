@@ -15,6 +15,7 @@ The milestones below sequence implementation by dependency. They do **not** defi
 - [x] Feature traceability and acceptance vocabulary added.
 - [x] Initial Unity runtime code scaffold committed.
 - [ ] Verify clean Unity Editor import and Android toolchain.
+- [ ] Compile and play-test the initial runtime scaffold in Unity Editor.
 
 ## 0.2.0 — 3D core vertical slice
 
@@ -23,7 +24,7 @@ The milestones below sequence implementation by dependency. They do **not** defi
 - [x] Basic resource interaction and harvesting code committed (not yet gameplay-tested).
 - [x] Initial stack inventory model and local player/inventory JSON save code committed (not yet migration/recovery-tested).
 - [x] Editor menu command added to generate a test scene and register it in Build Settings.
-- [ ] Mobile touch input and camera controls.
+- [x] Initial Android touch joystick, look drag, jump, interact, and camera toggle prototype committed (device-tested status pending).
 - [ ] Production terrain/material setup, biome-aware generation, collision validation, and safe spawn.
 - [ ] Full inventory UI, item definitions, pickup feedback, and persistent chunk edits.
 - [ ] Android development build and physical-device profiling.
