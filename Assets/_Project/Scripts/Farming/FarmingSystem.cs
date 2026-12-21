@@ -77,9 +77,9 @@ namespace WildForge.Farming
                         plot.cropId = cropId; plot.growth = 0f; plot.lastUpdate = GameTime; plot.sick = false;
                         RefreshVisual(plot); message = definition.DisplayName + " ekildi."; return true;
                     }
-                    if (inventory.Has("fertilizer", 1))
-                    { if (plot.fertilizer < 3 && inventory.Remove("fertilizer", 1)) plot.fertilizer += 2; message = "Tarla gübrelendi."; return true; }
-                    if (inventory.Has("watering_can", 1) || inventory.Has("bowl_water", 1) || inventory.Has("boiled_water", 1))
+                    if (inventory.Has("manure", 1))
+                    { if (plot.fertilizer < 3 && inventory.Remove("manure", 1)) plot.fertilizer += 2; message = "Tarla gübrelendi."; return true; }
+                    if (inventory.Has("bowl_water", 1) || inventory.Has("boiled_water", 1))
                     { Water(plot); message = "Tarla sulandı."; return true; }
                     message = "Ekmek için tohum gerekli."; return true;
                 }
@@ -97,7 +97,6 @@ namespace WildForge.Farming
                 message = crop.DisplayName + " hasat edildi: " + amount; return true;
             }
 
-            if (!inventory.Has("hoe", 1)) return false;
             var ground = hit.collider.gameObject;
             if (ground.GetComponentInParent<FarmPlotMarker>() != null) return false;
             var position = hit.point;
@@ -120,8 +119,7 @@ namespace WildForge.Farming
 
         private void Water(FarmPlotSnapshot plot)
         {
-            if (inventory.Has("watering_can", 1)) inventory.Remove("watering_can", 1);
-            else if (inventory.Has("bowl_water", 1)) { inventory.Remove("bowl_water", 1); inventory.Add("wooden_bowl", 1); }
+            if (inventory.Has("bowl_water", 1)) { inventory.Remove("bowl_water", 1); inventory.Add("wooden_bowl", 1); }
             else if (inventory.Has("boiled_water", 1)) { inventory.Remove("boiled_water", 1); inventory.Add("wooden_bowl", 1); }
             plot.wateredUntil = GameTime + DayLength * .5f;
         }
