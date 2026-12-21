@@ -156,6 +156,18 @@ namespace WildForge.World
                 if (CurrentGameTime < entry.dueGameSeconds) continue;
                 _depletedResourceIds.Remove(entry.resourceId);
                 _resourceRegrowth.RemoveAt(i);
+                if (target != null)
+                {
+                    var resourcePosition = new Vector3((entry.tileX + .5f) * TileSize, 0f, (entry.tileZ + .5f) * TileSize);
+                    var playerPosition = target.position; playerPosition.y = 0f;
+                    if ((playerPosition - resourcePosition).sqrMagnitude < TileSize * TileSize)
+                    {
+                        entry.dueGameSeconds = CurrentGameTime + 30f;
+                        _resourceRegrowth.Add(entry);
+                        _depletedResourceIds.Add(entry.resourceId);
+                        continue;
+                    }
+                }
                 var chunkCoordinate = new Vector2Int(entry.tileX >> 4, entry.tileZ >> 4);
                 if (_loaded.TryGetValue(chunkCoordinate, out var chunk) && chunk != null)
                     SpawnResourceAtTile(chunk.transform, entry.tileX, entry.tileZ);
@@ -213,6 +225,8 @@ namespace WildForge.World
             worldSeed = seed;
             RebuildSeedStreams();
             _biomeCache.Clear();
+            _depletedResourceIds.Clear();
+            _resourceRegrowth.Clear();
             if (_loaded.Count > 0)
             {
                 foreach (var pair in _loaded)
