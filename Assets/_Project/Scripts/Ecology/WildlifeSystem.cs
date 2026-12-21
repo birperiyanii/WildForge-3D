@@ -163,7 +163,7 @@ namespace WildForge.Ecology
                 Part(root, PrimitiveType.Cylinder, new Vector3(.13f,.83f,.44f), new Vector3(.035f,.35f,.035f), cream, -25f);
             }
             if (species == Species.Fox || species == Species.Wolf)
-                Part(root, PrimitiveType.Cone, new Vector3(0,.28f,-.53f), new Vector3(.28f,.30f,.52f), body);
+                Part(root, PrimitiveType.Capsule, new Vector3(0,.28f,-.53f), new Vector3(.28f,.30f,.52f), body);
         }
 
         private void Part(Transform root, PrimitiveType shape, Vector3 position, Vector3 scale, Color color, float tilt = 0f)
