@@ -1,0 +1,73 @@
+name: WildForge Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wildforge-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build and package Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check Unity Personal license secret
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [[ -z "${UNITY_LICENSE}" ]]; then
+            echo "::error::Missing UNITY_LICENSE repository secret. Add the Unity Personal .ulf license file as a GitHub Actions secret named UNITY_LICENSE."
+            exit 1
+          fi
+
+      - name: Cache Unity project library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: wildforge-unity-6000.7.1f1-android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            wildforge-unity-6000.7.1f1-android-
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: WildForge.Editor.WildForgeAndroidBuilder.BuildAndroid
+          androidExportType: androidPackage
+          allowDirtyBuild: true
+
+      - name: Verify APK output
+        shell: bash
+        run: |
+          test -s build/Android/WildForge-0.1.0.apk
+          file build/Android/WildForge-0.1.0.apk
+          sha256sum build/Android/WildForge-0.1.0.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WildForge-Android-APK
+          path: build/Android/WildForge-0.1.0.apk
+          if-no-files-found: error
+          retention-days: 30
