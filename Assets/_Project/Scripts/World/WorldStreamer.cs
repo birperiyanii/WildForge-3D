@@ -361,6 +361,21 @@ namespace WildForge.World
         }
 
 
+        private void CreateLiquidSurface(Transform parent,float x,float z,LegacyGroundType ground)
+        {
+            var surface=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            surface.name=ground==LegacyGroundType.Ice?"Ice Surface":ground==LegacyGroundType.Lava?"Lava Surface":"Water Surface";
+            surface.transform.SetParent(parent,true);
+            surface.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.06f,z);
+            surface.transform.localScale=new Vector3(TileSize,.12f,TileSize);
+            var color=ground==LegacyGroundType.DeepWater?new Color(.04f,.13f,.23f):
+                ground==LegacyGroundType.Ice?new Color(.67f,.84f,.91f):
+                ground==LegacyGroundType.Lava?new Color(.78f,.16f,.04f):new Color(.12f,.38f,.56f);
+            ApplyColor(surface.GetComponent<Renderer>(),color);
+            var collider=surface.GetComponent<Collider>();
+            if(collider!=null)collider.isTrigger=true;
+        }
+
         private static Color GetGroundColor(LegacyGroundType ground)
         {
             switch (ground)
@@ -404,6 +419,8 @@ namespace WildForge.World
                 var biome = GetBiomeAt(worldX, worldZ);
                 if (biome == null) continue;
                 var ground = GetLegacyGroundType(biome.Id, worldX, worldZ);
+                if (ground == LegacyGroundType.Water || ground == LegacyGroundType.DeepWater || ground == LegacyGroundType.Ice || ground == LegacyGroundType.Lava)
+                    CreateLiquidSurface(chunk.transform, worldX, worldZ, ground);
                 var tileX = Mathf.FloorToInt(worldX / TileSize);
                 var tileZ = Mathf.FloorToInt(worldZ / TileSize);
                 var roll = LegacyWorldNoise.Hash2(_seedObjects, tileX, tileZ);
