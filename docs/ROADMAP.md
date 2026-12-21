@@ -14,7 +14,7 @@ The milestones below sequence implementation by dependency. They do **not** defi
 - [x] Game design and technical architecture baseline recorded.
 - [x] Feature traceability and acceptance vocabulary added.
 - [x] Initial Unity runtime code scaffold committed.
-- [ ] Verify clean Unity Editor import and Android toolchain.
+- [ ] Verify clean Unity Editor import and Android toolchain.\n- [x] Add Unity 6.7.1f1 Android ARM64 CI build entry point and GitHub Actions artifact workflow.\n- [ ] Add Unity Personal license secrets to repository and run the first CI APK build.\n- [ ] Install and smoke-test the APK on a physical Android device.
 - [ ] Compile and play-test the initial runtime scaffold in Unity Editor.
 
 ## 0.2.0 — 3D core vertical slice
