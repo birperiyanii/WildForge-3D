@@ -56,6 +56,7 @@ The milestones below sequence implementation by dependency. They do **not** defi
 
 ## 0.6.0 — Living world and settlement systems
 
+- [x] Add first 3D wildlife runtime slice: rabbit, deer, fox and wolf procedural models, baseline populations, roaming, prey flee and wolf pursuit.
 - [ ] Complete wildlife ecology, population, migration, breeding, genetics, and rare variants.
 - [ ] Taming, pets, commands, abilities, equipment, mounts, and pet storage.
 - [ ] NPC professions, schedules, dialogue, relationships, villages, quests, trade, development, and defense.
