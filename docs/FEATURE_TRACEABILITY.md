@@ -33,6 +33,8 @@ This document links every legacy feature family to its 3D implementation area an
 | Legacy feature family | Unity 3D subsystem | Acceptance requirements | Status |
 |---|---|---|---|
 | Infinite seeded world, 12 main + 12 special biomes, rivers, lakes, coasts, terrain variety | World generation, biome content, streaming | deterministic seed tests, natural transitions, biome distribution tests, chunk seam tests | In Progress |
+| Original item catalog, item-specific stack limits and 32 timed recipes with station gates | Inventory and crafting | In Progress | source parity, queue save/load, material consumption, output overflow and workbench range tests |
+| Original 18 crops, five farm-animal product profiles, 17 fish and 14 ore definitions | Farming, fishing and mining | In Progress | runtime field growth, seasons, animal production, habitat fish selection, depth-weighted ore generation and interaction tests |
 | Five underground layers, caves, mines, ore veins, rails, elevators, hazards, treasures | Underground world, traversal, mining | layer transition, cave navigation, ore persistence, transport and hazard tests | Not Started |
 | Health, hunger, thirst, energy, nutrition, temperature, wetness, illness, injury, poisoning | Survival and status effects | rate/balance tests, treatment tests, save/load, co-op authority | Not Started |
 | Weather, day/night, sleep, shelter, campfire, seasonal climate | Time and environment | calendar determinism, environmental effect tests, save/load | Not Started |
