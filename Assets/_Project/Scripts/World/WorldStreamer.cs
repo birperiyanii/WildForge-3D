@@ -553,14 +553,14 @@ namespace WildForge.World
                 case "banana_tree": CreateTree(parent,x,z,"Muz Ağacı",kind,"banana",2,4,new Color(.42f,.30f,.15f),new Color(.28f,.48f,.14f),random,resourceId); return;
                 case "dead_tree": CreateTree(parent,x,z,"Kuru Ağaç",kind,"wood",3,4,new Color(.18f,.16f,.14f),new Color(.24f,.20f,.16f),random,resourceId); return;
                 case "giant_mushroom": CreateTree(parent,x,z,"Dev Mantar",kind,"mushroom",3,6,new Color(.46f,.24f,.28f),new Color(.68f,.30f,.42f),random,resourceId); return;
-                case "fallen_log": CreateHarvestable(parent,x,z,kind,"wood",3,6,new Color(.28f,.18f,.10f),resourceId); return;
+                case "fallen_log": CreateHarvestable(parent,x,z,kind,"wood",3,6,new Color(.28f,.18f,.10f),random,resourceId); return;
                 case "rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.43f,.44f,.46f),PrimitiveType.Sphere,random,resourceId); return;
-                case "boulder": CreateRock(parent,x,z,kind,"stone",8,16,new Color(.38f,.39f,.41f),PrimitiveType.Sphere,resourceId); return;
-                case "pebble": CreateRock(parent,x,z,kind,"stone",1,1,new Color(.52f,.53f,.54f),PrimitiveType.Sphere,resourceId); return;
-                case "desert_rock": CreateRock(parent,x,z,kind,"stone",3,8,new Color(.72f,.57f,.34f),PrimitiveType.Sphere,resourceId); return;
-                case "snow_rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.62f,.72f,.78f),PrimitiveType.Sphere,resourceId); return;
-                case "mineral_rock": CreateRock(parent,x,z,kind,"copper_ore",1,12,new Color(.55f,.38f,.22f),PrimitiveType.Sphere,resourceId); return;
-                case "obsidian_rock": CreateRock(parent,x,z,kind,"obsidian",2,16,new Color(.15f,.12f,.16f),PrimitiveType.Sphere,resourceId); return;
+                case "boulder": CreateRock(parent,x,z,kind,"stone",8,16,new Color(.38f,.39f,.41f),PrimitiveType.Sphere,random,resourceId); return;
+                case "pebble": CreateRock(parent,x,z,kind,"stone",1,1,new Color(.52f,.53f,.54f),PrimitiveType.Sphere,random,resourceId); return;
+                case "desert_rock": CreateRock(parent,x,z,kind,"stone",3,8,new Color(.72f,.57f,.34f),PrimitiveType.Sphere,random,resourceId); return;
+                case "snow_rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.62f,.72f,.78f),PrimitiveType.Sphere,random,resourceId); return;
+                case "mineral_rock": CreateRock(parent,x,z,kind,"copper_ore",1,12,new Color(.55f,.38f,.22f),PrimitiveType.Sphere,random,resourceId); return;
+                case "obsidian_rock": CreateRock(parent,x,z,kind,"obsidian",2,16,new Color(.15f,.12f,.16f),PrimitiveType.Sphere,random,resourceId); return;
                 case "crystal_rock": CreateRock(parent,x,z,kind,"crystal_shard",2,14,new Color(.28f,.72f,.88f),PrimitiveType.Cube,random,resourceId); return;
                 case "cactus": CreateHarvestable(parent,x,z,kind,"cactus_flesh",2,3,new Color(.22f,.43f,.20f),random,resourceId); return;
                 case "dead_bush": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.48f,.38f,.22f),random,resourceId); return;
@@ -573,8 +573,8 @@ namespace WildForge.World
                 case "leaf_pile": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.58f,.36f,.12f),random,resourceId); return;
                 case "tall_grass": case "reeds": CreateHarvestable(parent,x,z,kind,"fiber",3,1,new Color(.36f,.52f,.20f),random,resourceId); return;
                 case "lily": CreateHarvestable(parent,x,z,kind,"flower",1,1,new Color(.28f,.58f,.34f),random,resourceId); return;
-                case "coconut": CreateHarvestable(parent,x,z,kind,"coconut",1,1,new Color(.46f,.32f,.16f),resourceId); return;
-                case "poison_plant": CreateHarvestable(parent,x,z,kind,"poison_herb",1,1,new Color(.38f,.24f,.42f),resourceId); return;
+                case "coconut": CreateHarvestable(parent,x,z,kind,"coconut",1,1,new Color(.46f,.32f,.16f),random,resourceId); return;
+                case "poison_plant": CreateHarvestable(parent,x,z,kind,"poison_herb",1,1,new Color(.38f,.24f,.42f),random,resourceId); return;
                 case "winter_bush": case "fruit_bush": case "bush":
                     CreateForage(parent,x,z,kind,kind=="winter_bush"?"winter_berry":kind=="fruit_bush"?"tropical_fruit":"berry",resourceId); return;
                 case "mushroom": CreateForage(parent,x,z,kind,"mushroom",resourceId); return;
