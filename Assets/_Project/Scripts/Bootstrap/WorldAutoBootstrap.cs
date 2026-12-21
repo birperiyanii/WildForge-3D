@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WildForge.Interaction;
 using WildForge.Input;
@@ -27,12 +28,12 @@ namespace WildForge.Bootstrap
             var player = CreatePlayer();
             var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
             streamer.target = player.transform;
-            streamer.worldSeed = 20261221;
+            streamer.worldSeed = Guid.NewGuid().GetHashCode();
+            LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock, streamer);
             CreateResourceNode(streamer, new Vector2(3f, 5f), "Tree", "wood", 4, new Color(0.25f, 0.48f, 0.18f));
             CreateResourceNode(streamer, new Vector2(-3f, 4f), "Stone Deposit", "stone", 3, new Color(0.42f, 0.43f, 0.46f));
             CreateConsumableNode(streamer, new Vector2(5f, -2f), "Berry Bush", new Color(0.55f, 0.16f, 0.24f), 18f, 4f);
             CreateConsumableNode(streamer, new Vector2(-5f, -3f), "Fresh Water", new Color(0.12f, 0.48f, 0.72f), 0f, 28f);
-            LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>(), player.GetComponent<SurvivalVitals>(), clock);
         }
 
         private static GameObject CreatePlayer()
@@ -125,7 +126,7 @@ namespace WildForge.Bootstrap
             var player = GameObject.FindWithTag("Player");
             if (player == null) return;
             var clock = FindFirstObjectByType<WorldClock>();
-            LocalSaveService.Save(player.transform, player.GetComponent<PlayerInventory>(), "default-world", player.GetComponent<SurvivalVitals>(), clock);
+            LocalSaveService.Save(player.transform, player.GetComponent<PlayerInventory>(), "default-world", player.GetComponent<SurvivalVitals>(), clock, FindFirstObjectByType<WorldStreamer>());
         }
     }
 }
