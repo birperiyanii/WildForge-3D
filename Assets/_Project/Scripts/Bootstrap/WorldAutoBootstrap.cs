@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using WildForge.Interaction;
 using WildForge.Input;
+using WildForge.Crafting;
 using WildForge.Items;
 using WildForge.Player;
 using WildForge.World;
@@ -53,6 +54,8 @@ namespace WildForge.Bootstrap
             controller.radius = 0.35f;
             controller.center = Vector3.up * 0.9f;
             player.AddComponent<PlayerInventory>();
+            var crafting = player.AddComponent<PlayerCrafting>();
+            crafting.inventory = player.GetComponent<PlayerInventory>();
             player.AddComponent<SurvivalVitals>();
             player.AddComponent<PrototypeGameHud>();
             var motor = player.AddComponent<PlayerMotorCamera>();
