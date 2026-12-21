@@ -599,7 +599,7 @@ namespace WildForge.World
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
                         harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=sourceKind; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(sourceKind);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
+            crown.name=label+"_Canopy"; crown.transform.SetParent(trunk.transform,true);
             crown.transform.position=new Vector3(x,surface+height+.45f,z);
             crown.transform.localScale=new Vector3(2f,1.7f,2f);
             var crownCollider=crown.GetComponent<Collider>(); if(crownCollider!=null) Destroy(crownCollider);
