@@ -1,0 +1,57 @@
+name: WildForge Unity Validation
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wildforge-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unity-validation:
+    name: Import and compile Unity project
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout project and pinned original source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+
+      - name: Check Unity license
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [[ -z "${UNITY_LICENSE}" ]]; then
+            echo "::error::Missing UNITY_LICENSE repository secret."
+            exit 1
+          fi
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: wildforge-unity-6000.7.1f1-validation-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            wildforge-unity-6000.7.1f1-validation-
+
+      - name: Import assets and compile standalone validation player
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: auto
+          containerRegistryImageVersion: "4.0.0"
+          targetPlatform: StandaloneLinux64
+          buildMethod: WildForge.Editor.WildForgeAndroidBuilder.ValidateProject
+          allowDirtyBuild: true
