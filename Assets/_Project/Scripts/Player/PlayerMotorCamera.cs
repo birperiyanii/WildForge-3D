@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildForge.Input;
 
 namespace WildForge.Player
 {
@@ -20,10 +21,14 @@ namespace WildForge.Player
         private float _yaw;
         private float _pitch = 12f;
         private bool _firstPerson = true;
+        private Transform _cameraPivot;
+        public bool IsFirstPerson => _firstPerson;
 
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _cameraPivot = new GameObject("CameraPivot").transform;
+            _cameraPivot.SetParent(transform, false);
             if (playerCamera == null)
             {
                 var cameraObject = new GameObject("PlayerCamera");
@@ -37,7 +42,7 @@ namespace WildForge.Player
         {
             ReadLook();
             ReadMovement();
-            if (Input.GetKeyDown(KeyCode.V)) _firstPerson = !_firstPerson;
+            if (Input.GetKeyDown(KeyCode.V) || MobileTouchControls.CameraTogglePressed) _firstPerson = !_firstPerson;
             if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
             if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
         }
@@ -45,10 +50,16 @@ namespace WildForge.Player
         private void LateUpdate()
         {
             if (playerCamera == null) return;
-            var pivot = transform.position + Vector3.up * (_firstPerson ? firstPersonHeight : thirdPersonHeight);
+            _cameraPivot.position = transform.position + Vector3.up * (_firstPerson ? firstPersonHeight : thirdPersonHeight);
             var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            playerCamera.transform.rotation = rotation;
-            playerCamera.transform.position = _firstPerson ? pivot : pivot - rotation * Vector3.forward * thirdPersonDistance;
+            var desired = _firstPerson ? _cameraPivot.position : _cameraPivot.position - rotation * Vector3.forward * thirdPersonDistance;
+            if (!_firstPerson)
+            {
+                var ray = desired - _cameraPivot.position;
+                if (Physics.SphereCast(_cameraPivot.position, 0.18f, ray.normalized, out var hit, ray.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    desired = _cameraPivot.position + ray.normalized * Mathf.Max(0.15f, hit.distance - 0.18f);
+            }
+            playerCamera.transform.SetPositionAndRotation(desired, rotation);
         }
 
         private void ReadLook()
@@ -64,7 +75,7 @@ namespace WildForge.Player
             var input = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
             var direction = (transform.right * input.x + transform.forward * input.y) * moveSpeed;
             if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
-            if (_controller.isGrounded && Input.GetButtonDown("Jump"))
+            if (_controller.isGrounded && (Input.GetButtonDown("Jump") || MobileTouchControls.JumpPressed))
                 _verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
             _verticalVelocity -= gravity * Time.deltaTime;
             direction.y = _verticalVelocity;
