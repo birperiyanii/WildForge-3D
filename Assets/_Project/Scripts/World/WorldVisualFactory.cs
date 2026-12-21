@@ -84,7 +84,12 @@ namespace WildForge.World
                 var bark = new Color(.32f,.20f,.11f);
                 if (k.Contains("birch")) bark = new Color(.78f,.75f,.62f);
                 Part(root, PrimitiveType.Cylinder, new Vector3(0,-h*.12f,0), new Vector3(w*.15f,h*.38f,w*.15f), bark, material);
-                if (k == "dead_tree") return;
+                if (k == "dead_tree")
+                {
+                    Part(root,PrimitiveType.Cylinder,new Vector3(w*.12f,h*.13f,0),new Vector3(w*.09f,h*.23f,w*.09f),bark,material,-42);
+                    Part(root,PrimitiveType.Cylinder,new Vector3(-w*.13f,h*.22f,0),new Vector3(w*.08f,h*.19f,w*.08f),bark,material,48);
+                    return;
+                }
                 Color leaf = new Color(.20f,.43f,.17f);
                 if (k.Contains("snow") || k.Contains("fir")) leaf = new Color(.25f,.43f,.36f);
                 if (k.Contains("maple")) leaf = k.Contains("red") ? new Color(.72f,.18f,.08f) : new Color(.82f,.38f,.08f);
@@ -99,6 +104,10 @@ namespace WildForge.World
                     Part(root, PrimitiveType.Sphere, new Vector3(0,h*.34f,0), new Vector3(w*.92f,h*.42f,w*.92f),leaf,material);
                     Part(root, PrimitiveType.Sphere, new Vector3(w*.30f,h*.20f,0), new Vector3(w*.55f,h*.30f,w*.60f),leaf*.85f,material);
                     Part(root, PrimitiveType.Sphere, new Vector3(-w*.28f,h*.23f,w*.10f), new Vector3(w*.55f,h*.32f,w*.60f),leaf*1.12f,material);
+                }
+                if (k.Contains("snow"))
+                {
+                    Part(root,PrimitiveType.Sphere,new Vector3(0,h*.48f,0),new Vector3(w*.52f,h*.12f,w*.52f),new Color(.86f,.92f,.95f),material);
                 }
                 return;
             }
