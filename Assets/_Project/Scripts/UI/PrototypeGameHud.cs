@@ -13,6 +13,7 @@ namespace WildForge.UI
         private SurvivalVitals _vitals;
         private WorldClock _clock;
         private PlayerInteraction _interaction;
+        private Texture _woodIcon, _stoneIcon;
         private GUIStyle _title;
         private GUIStyle _label;
         private GUIStyle _value;
@@ -28,6 +29,9 @@ namespace WildForge.UI
         private void Start()
         {
             if (_interaction == null) _interaction = GetComponent<PlayerInteraction>();
+            var icons = gameObject.AddComponent<ItemModelIcon>();
+            _woodIcon = icons.Get("wood");
+            _stoneIcon = icons.Get("stone");
         }
 
         private void OnGUI()
@@ -61,9 +65,11 @@ namespace WildForge.UI
             GUI.Box(inventoryRect, GUIContent.none);
             GUI.color = Color.white;
             GUI.Label(new Rect(inventoryRect.x + 12f, inventoryRect.y + 8f, inventoryWidth - 24f, 22f), "BACKPACK", _title);
-            GUI.Label(new Rect(inventoryRect.x + 12f, inventoryRect.y + 35f, inventoryWidth - 24f, 22f),
+            if (_woodIcon != null) GUI.DrawTexture(new Rect(inventoryRect.x + 8f, inventoryRect.y + 32f, 24f, 24f), _woodIcon, ScaleMode.ScaleToFit);
+            if (_stoneIcon != null) GUI.DrawTexture(new Rect(inventoryRect.x + 8f, inventoryRect.y + 54f, 24f, 24f), _stoneIcon, ScaleMode.ScaleToFit);
+            GUI.Label(new Rect(inventoryRect.x + 36f, inventoryRect.y + 35f, inventoryWidth - 48f, 22f),
                 $"WOOD   {(_inventory == null ? 0 : _inventory.Count("wood"))}", _value);
-            GUI.Label(new Rect(inventoryRect.x + 12f, inventoryRect.y + 56f, inventoryWidth - 24f, 22f),
+            GUI.Label(new Rect(inventoryRect.x + 36f, inventoryRect.y + 56f, inventoryWidth - 48f, 22f),
                 $"STONE  {(_inventory == null ? 0 : _inventory.Count("stone"))}", _value);
 
             var centerX = Screen.width * 0.5f;
