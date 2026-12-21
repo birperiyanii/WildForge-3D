@@ -1,5 +1,6 @@
 using UnityEngine;
 using WildForge.Items;
+using WildForge.Interaction;
 using WildForge.Survival;
 using WildForge.World;
 
@@ -11,6 +12,7 @@ namespace WildForge.UI
         private PlayerInventory _inventory;
         private SurvivalVitals _vitals;
         private WorldClock _clock;
+        private PlayerInteraction _interaction;
         private GUIStyle _title;
         private GUIStyle _label;
         private GUIStyle _value;
@@ -20,6 +22,7 @@ namespace WildForge.UI
             _inventory = GetComponent<PlayerInventory>();
             _vitals = GetComponent<SurvivalVitals>();
             _clock = FindFirstObjectByType<WorldClock>();
+            _interaction = GetComponent<PlayerInteraction>();
         }
 
         private void OnGUI()
@@ -69,6 +72,17 @@ namespace WildForge.UI
                 : "WASD: move   |   Mouse: look   |   E: harvest   |   V: camera";
             var hintWidth = Mathf.Min(Screen.width - 32f, 620f * scale);
             GUI.Label(new Rect((Screen.width - hintWidth) * 0.5f, Screen.height - 32f, hintWidth, 24f), hint, _label);
+
+            if (_interaction != null && !string.IsNullOrEmpty(_interaction.StatusMessage))
+            {
+                var messageWidth = Mathf.Min(Screen.width - 40f, 340f * scale);
+                var messageRect = new Rect((Screen.width - messageWidth) * 0.5f, Screen.height - 72f, messageWidth, 30f);
+                GUI.color = new Color(0.035f, 0.045f, 0.05f, 0.88f);
+                GUI.Box(messageRect, GUIContent.none);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(messageRect.x + 8f, messageRect.y + 5f, messageRect.width - 16f, 20f),
+                    _interaction.StatusMessage, _value);
+            }
         }
 
         private void EnsureStyles()
