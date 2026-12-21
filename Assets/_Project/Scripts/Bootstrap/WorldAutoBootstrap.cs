@@ -1,0 +1,82 @@
+using UnityEngine;
+using WildForge.Interaction;
+using WildForge.Items;
+using WildForge.Player;
+using WildForge.World;
+using WildForge.Save;
+
+namespace WildForge.Bootstrap
+{
+    public sealed class WorldAutoBootstrap : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureWorldExists()
+        {
+            if (FindFirstObjectByType<WorldAutoBootstrap>() != null) return;
+            new GameObject("WildForge_RuntimeBootstrap").AddComponent<WorldAutoBootstrap>();
+        }
+
+        private void Start()
+        {
+            CreateLighting();
+            var player = CreatePlayer();
+            var streamer = new GameObject("WorldStreamer").AddComponent<WorldStreamer>();
+            streamer.target = player.transform;
+            streamer.worldSeed = 20261221;
+            CreateResourceNode(new Vector3(3f, 2f, 5f), "Tree", "wood", 4, new Color(0.25f, 0.48f, 0.18f));
+            CreateResourceNode(new Vector3(-3f, 1.2f, 4f), "Stone Deposit", "stone", 3, new Color(0.42f, 0.43f, 0.46f));
+            LocalSaveService.Load(player.transform, player.GetComponent<PlayerInventory>());
+        }
+
+        private static GameObject CreatePlayer()
+        {
+            var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            player.name = "Player";
+            player.tag = "Player";
+            player.transform.position = new Vector3(0f, 8f, 0f);
+            Destroy(player.GetComponent<Collider>());
+            player.AddComponent<CharacterController>();
+            player.AddComponent<PlayerInventory>();
+            var motor = player.AddComponent<PlayerMotorCamera>();
+            var interaction = player.AddComponent<PlayerInteraction>();
+            interaction.viewCamera = motor.playerCamera;
+            interaction.inventory = player.GetComponent<PlayerInventory>();
+            return player;
+        }
+
+        private static void CreateResourceNode(Vector3 position, string label, string itemId, int yield, Color color)
+        {
+            var node = GameObject.CreatePrimitive(label == "Tree" ? PrimitiveType.Cylinder : PrimitiveType.Sphere);
+            node.name = label;
+            node.transform.position = position;
+            node.transform.localScale = label == "Tree" ? new Vector3(0.9f, 2.2f, 0.9f) : Vector3.one * 1.4f;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            node.GetComponent<Renderer>().material = new Material(shader) { color = color };
+            var harvestable = node.AddComponent<HarvestableNode>();
+            harvestable.itemId = itemId;
+            harvestable.yield = yield;
+            harvestable.hitsRequired = 3;
+            harvestable.displayName = label;
+        }
+
+        private static void CreateLighting()
+        {
+            var lightObject = new GameObject("Directional Light");
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.15f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+        }
+
+        private void OnApplicationPause(bool paused) { if (paused) SaveCurrent(); }
+        private void OnApplicationQuit() => SaveCurrent();
+
+        private void SaveCurrent()
+        {
+            var player = GameObject.FindWithTag("Player");
+            if (player == null) return;
+            LocalSaveService.Save(player.transform, player.GetComponent<PlayerInventory>());
+        }
+    }
+}
