@@ -643,15 +643,6 @@ namespace WildForge.World
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
                         harvest.persistentId=resourceId; harvest.worldStreamer=this;
             LegacyNatureCatalog.ConfigureHarvestable(harvest,sourceKind,random);
-            if (trunk.GetComponent<SpriteRenderer>() == null)
-            {
-                var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                crown.name=label+"_Canopy"; crown.transform.SetParent(trunk.transform,true);
-                crown.transform.position=new Vector3(x,surface+height+.45f,z);
-                crown.transform.localScale=new Vector3(2f,1.7f,2f);
-                var crownCollider=crown.GetComponent<Collider>(); if(crownCollider!=null) Destroy(crownCollider);
-                ApplyColor(crown.GetComponent<Renderer>(),leafColor);
-            }
         }
 
         private void CreateRock(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
