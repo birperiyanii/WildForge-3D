@@ -64,7 +64,45 @@ namespace WildForge.World
                 P(r,PrimitiveType.Sphere,new Vector3(.16f,.29f,0),new Vector3(.30f,.09f,.20f),green,m);
                 return true;
             }
-            if(id=="wood_floor" || id=="wood_wall" || id=="wood_door" || id=="wood_roof")
+            if(id=="lamp" || id=="miner_lantern")
+            {
+                P(r,PrimitiveType.Cylinder,new Vector3(0,-.43f,0),new Vector3(.38f,.07f,.38f),dark,m);
+                P(r,PrimitiveType.Cylinder,new Vector3(0,-.05f,0),new Vector3(.10f,.36f,.10f),metal,m);
+                P(r,PrimitiveType.Cube,new Vector3(0,.35f,0),new Vector3(.34f,.30f,.34f),gold,m);
+                P(r,PrimitiveType.Cube,new Vector3(0,.52f,0),new Vector3(.43f,.08f,.43f),dark,m);
+                return true;
+            }
+            if(id=="wood_floor" || id=="wood_roof")
+            {
+                for(int i=0;i<5;i++)
+                    P(r,PrimitiveType.Cube,new Vector3((i-2)*.19f,0,0),new Vector3(.18f,.12f,.95f),wood*(.85f+i*.05f),m);
+                return true;
+            }
+            if(id=="wood_wall" || id=="wood_door")
+            {
+                for(int i=0;i<5;i++)
+                    P(r,PrimitiveType.Cube,new Vector3((i-2)*.19f,0,0),new Vector3(.18f,.95f,.12f),wood*(.85f+i*.05f),m);
+                if(id=="wood_door") P(r,PrimitiveType.Sphere,new Vector3(.30f,0,-.10f),new Vector3(.13f,.13f,.13f),gold,m);
+                return true;
+            }
+            if(id=="rail" || id=="rail_stop")
+            {
+                for(int i=0;i<5;i++) P(r,PrimitiveType.Cube,new Vector3(0,-.12f,(i-2)*.19f),new Vector3(.8f,.10f,.11f),wood,m);
+                for(int i=-1;i<=1;i+=2) P(r,PrimitiveType.Cube,new Vector3(i*.26f,0,0),new Vector3(.08f,.10f,.95f),metal,m);
+                if(id=="rail_stop") P(r,PrimitiveType.Cube,new Vector3(0,.15f,.35f),new Vector3(.8f,.3f,.12f),wood,m);
+                return true;
+            }
+            if(id=="minecart" || id=="elevator")
+            {
+                P(r,PrimitiveType.Cube,new Vector3(0,-.25f,0),new Vector3(.85f,.12f,.75f),dark,m);
+                for(int i=-1;i<=1;i+=2)
+                {
+                    P(r,PrimitiveType.Cube,new Vector3(i*.38f,0,0),new Vector3(.10f,.45f,.75f),metal,m);
+                    P(r,PrimitiveType.Cube,new Vector3(0,0,i*.33f),new Vector3(.75f,.45f,.10f),metal,m);
+                }
+                return true;
+            }
+
             {
                 for(int i=0;i<4;i++) P(r,PrimitiveType.Cube,new Vector3((i-1.5f)*.23f,0,0),new Vector3(.21f,.85f,.15f),wood*(.85f+i*.07f),m);
                 return true;
