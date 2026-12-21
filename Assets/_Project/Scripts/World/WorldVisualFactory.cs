@@ -77,6 +77,17 @@ namespace WildForge.World
                     Part(root,PrimitiveType.Sphere,new Vector3((i-2)*w*.15f,h*.15f,((i%2)*2-1)*w*.29f),new Vector3(w*.12f,h*.13f,w*.12f),new Color(.68f,.17f,.22f),material);
                 return;
             }
+            if (k == "giant_mushroom")
+            {
+                Part(root,PrimitiveType.Cylinder,new Vector3(0,-h*.13f,0),new Vector3(w*.19f,h*.34f,w*.19f),new Color(.78f,.69f,.58f),material);
+                Part(root,PrimitiveType.Sphere,new Vector3(0,h*.25f,0),new Vector3(w,h*.34f,w),new Color(.68f,.30f,.42f),material);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*Mathf.PI/3f;
+                    Part(root,PrimitiveType.Sphere,new Vector3(Mathf.Cos(a)*w*.28f,h*.37f,Mathf.Sin(a)*w*.28f),new Vector3(w*.12f,h*.045f,w*.12f),new Color(.90f,.77f,.70f),material);
+                }
+                return;
+            }
             if (k == "stone") k = "rock";
             bool tree = k.Contains("tree") || k == "oak" || k == "beech" || k.Contains("maple") || k.Contains("birch") || k.Contains("pine") || k.Contains("fir") || k == "palm";
             if (tree)
