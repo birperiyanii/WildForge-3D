@@ -212,12 +212,15 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
         public static bool TryPick(SurfaceBiomeId biome, LegacyGroundType ground, float roll, out string kind)
         {
             float cumulative = 0f;
+            var hasSpecificRules = false;
             foreach (var rule in Rules)
             {
                 if (rule.Biome != biome || rule.Ground != ground) continue;
+                hasSpecificRules = true;
                 cumulative += rule.Probability;
                 if (roll < cumulative) { kind = rule.Kind; return true; }
             }
+            if (hasSpecificRules) { kind = null; return false; }
             return TrySharedGroundPick(biome, ground, roll, out kind);
         }
 
