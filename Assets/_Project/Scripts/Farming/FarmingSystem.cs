@@ -87,9 +87,12 @@ namespace WildForge.Farming
                 if (crop == null) return true;
                 if (plot.growth < 1f) { message = crop.DisplayName + " büyüyor: %" + Mathf.RoundToInt(plot.growth * 100f); return true; }
                 var amount = UnityEngine.Random.Range(crop.MinimumYield, crop.MaximumYield + 1) + (plot.fertilizer > 0 ? 1 : 0);
+                if (plot.sick) amount = Mathf.Max(1, amount / 2);
                 if (!inventory.CanAdd(crop.HarvestItemId, amount)) { message = "Envanter dolu."; return true; }
                 inventory.Add(crop.HarvestItemId, amount);
-                if (UnityEngine.Random.value < .65f) inventory.Add("seed_" + crop.Id, 1);
+                var seedChance = crop.RegrowFraction > 0f ? .35f : .85f;
+                if (UnityEngine.Random.value < seedChance)
+                    inventory.Add("seed_" + crop.Id, UnityEngine.Random.value < .3f ? 2 : 1);
                 plot.fertilizer = Mathf.Max(0, plot.fertilizer - 1);
                 if (crop.RegrowFraction > 0f) plot.growth = crop.RegrowFraction;
                 else { plot.cropId = null; plot.growth = 0f; }
