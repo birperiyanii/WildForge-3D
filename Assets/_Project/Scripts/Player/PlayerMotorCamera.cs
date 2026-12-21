@@ -42,9 +42,9 @@ namespace WildForge.Player
         {
             ReadLook();
             ReadMovement();
-            if (Input.GetKeyDown(KeyCode.V) || MobileTouchControls.CameraTogglePressed) _firstPerson = !_firstPerson;
-            if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
-            if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.V) || MobileTouchControls.CameraTogglePressed) _firstPerson = !_firstPerson;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
+            if (UnityEngine.Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
         }
 
         private void LateUpdate()
@@ -65,17 +65,17 @@ namespace WildForge.Player
         private void ReadLook()
         {
             if (Cursor.lockState != CursorLockMode.Locked) return;
-            _yaw += Input.GetAxis("Mouse X") * lookSensitivity;
-            _pitch = Mathf.Clamp(_pitch - Input.GetAxis("Mouse Y") * lookSensitivity, -75f, 80f);
+            _yaw += UnityEngine.Input.GetAxis("Mouse X") * lookSensitivity;
+            _pitch = Mathf.Clamp(_pitch - UnityEngine.Input.GetAxis("Mouse Y") * lookSensitivity, -75f, 80f);
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
         }
 
         private void ReadMovement()
         {
-            var input = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
+            var input = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
             var direction = (transform.right * input.x + transform.forward * input.y) * moveSpeed;
             if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
-            if (_controller.isGrounded && (Input.GetButtonDown("Jump") || MobileTouchControls.JumpPressed))
+            if (_controller.isGrounded && (UnityEngine.Input.GetButtonDown("Jump") || MobileTouchControls.JumpPressed))
                 _verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
             _verticalVelocity -= gravity * Time.deltaTime;
             direction.y = _verticalVelocity;
