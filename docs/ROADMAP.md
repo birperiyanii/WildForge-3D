@@ -24,6 +24,7 @@ The milestones below sequence implementation by dependency. They do **not** defi
 - [x] Basic resource interaction and harvesting code committed (not yet gameplay-tested).
 - [x] Initial stack inventory model and local player/inventory/survival JSON save code committed (not yet migration/recovery-tested).
 - [x] Initial health, hunger, thirst, energy, temperature, wetness model and development HUD committed (not yet balance-tested).
+- [x] Day/night world clock, sun/ambient-light cycle and persisted day/time state committed (visual tuning pending).
 - [x] Android touch input prototype wired into movement, look, jump, interaction and camera toggle (physical-device test pending).
 - [x] Terrain chunk normals use global height samples to reduce visual seams; streamed mesh cleanup added.
 - [x] Editor menu command added to generate a test scene and register it in Build Settings.
