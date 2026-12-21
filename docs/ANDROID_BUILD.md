@@ -17,7 +17,7 @@ GameCI requires a Unity Personal license activated locally once. Do not put cred
    - `UNITY_EMAIL`: the Unity account email
    - `UNITY_PASSWORD`: the Unity account password
 5. Sign out of Unity Hub after copying the Personal license file, as required by the GameCI activation guide.
-6. Open Actions > WildForge Android APK > Run workflow, or push a change under Assets, Packages, or ProjectSettings to main.
+6. Open Actions > WildForge Android APK > Run workflow and select the main branch.
 
 Never commit the .ulf file or Unity account credentials.
 
