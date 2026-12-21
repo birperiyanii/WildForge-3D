@@ -197,6 +197,14 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
             new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"flower_blue",.02f), new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"bush",.02f),
             new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"reeds",.01f),
 
+            new(SurfaceBiomeId.SnowyForest, LegacyGroundType.Rocky,"snow_rock",.1f),
+            new(SurfaceBiomeId.SnowyForest, LegacyGroundType.Rocky,"boulder",.03f),
+            new(SurfaceBiomeId.SnowyForest, LegacyGroundType.Rocky,"pine_snow",.04f),
+            new(SurfaceBiomeId.Tundra, LegacyGroundType.Grass,"tall_grass",.05f),
+            new(SurfaceBiomeId.Tundra, LegacyGroundType.Grass,"winter_bush",.03f),
+            new(SurfaceBiomeId.Tundra, LegacyGroundType.Grass,"moss_patch",.03f),
+            new(SurfaceBiomeId.Tundra, LegacyGroundType.Grass,"rock",.015f),
+
             // Snowy Mountains has its own source probabilities, distinct from Snowy Forest
             new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"snow_rock",.05f),
             new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"pine_snow",.025f),
