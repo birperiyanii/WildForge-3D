@@ -32,7 +32,7 @@ The repository now includes an early runtime scaffold for:
 - versioned local persistence for player position, inventory, survival values and day/time;
 - development-only needs HUD and an Editor command that creates a test scene and adds it to Build Settings.
 
-This is engineering foundation code only. It has not yet been imported, compiled, play-tested in Unity, profiled on Android, or built as an APK. Touch controls, production UI, full content catalogues, chunk edit persistence, survival, crafting, AI, and networking are not implemented yet.
+This is engineering foundation code only. It has not yet been imported, compiled, play-tested in Unity, profiled on Android, or built as an APK. Production touch UI, full content catalogues, persistent chunk edits, complete survival/environment coupling, crafting, AI, and networking are not implemented yet. The initial touch, survival, and time systems are scaffolds awaiting Unity compilation and device testing.
 
 ## Important repository boundary
 
