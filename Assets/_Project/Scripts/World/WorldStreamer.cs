@@ -64,7 +64,7 @@ namespace WildForge.World
         {
             var height = SampleHeight(worldX, worldZ);
             var biome = GetBiomeAt(worldX, worldZ);
-            if (biome != null && biome.Id == SurfaceBiomeId.Mountains)
+            if (biome != null && (biome.Id == SurfaceBiomeId.RockyMountains || biome.Id == SurfaceBiomeId.SnowyMountains))
                 height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
             return height;
         }
@@ -100,8 +100,10 @@ namespace WildForge.World
             var seedB = ((worldSeed >> 16) & 0xffff) * 0.00171f;
             var temperature = Mathf.PerlinNoise((sampleX + seedA) * climateNoiseScale, (sampleZ - seedB) * climateNoiseScale);
             var moisture = Mathf.PerlinNoise((sampleX - seedB + 1731f) * climateNoiseScale, (sampleZ + seedA - 927f) * climateNoiseScale);
-            var elevation = SampleHeight(sampleX, sampleZ);
-            var biome = biomeCatalog.Select(temperature, moisture, elevation, worldSeed, regionX, regionZ);
+            var elevation = Mathf.InverseLerp(-3f, 8f, SampleHeight(sampleX, sampleZ));
+            var rare = Mathf.PerlinNoise((sampleX + seedB + 4319f) * climateNoiseScale * 0.62f,
+                (sampleZ - seedA - 2711f) * climateNoiseScale * 0.62f);
+            var biome = biomeCatalog.Select(temperature, moisture, elevation, rare, worldSeed, regionX, regionZ);
 
             if (biome == null && biomeCatalog.SurfaceBiomes.Count > 0)
                 biome = biomeCatalog.SurfaceBiomes[0];
@@ -221,141 +223,178 @@ namespace WildForge.World
             if (biome == null) return;
             var seed = unchecked(worldSeed * 486187739 ^ coordinate.x * 16777619 ^ coordinate.y * 374761393);
             var random = new System.Random(seed);
-            int treeCount = 0, rockCount = 0, bushCount = 0, waterCount = 0;
-            string treeName = "Tree";
-            Color trunkColor = new Color(0.30f, 0.19f, 0.10f);
-            Color leafColor = new Color(0.18f, 0.42f, 0.16f);
-            switch (biome.Id)
+            const int cellsPerAxis = 16;
+            var cellSize = (float)chunkSize / cellsPerAxis;
+            for (var z = 0; z < cellsPerAxis; z++)
+            for (var x = 0; x < cellsPerAxis; x++)
             {
-                case SurfaceBiomeId.Forest: treeCount=5; rockCount=2; bushCount=3; break;
-                case SurfaceBiomeId.DenseForest: treeCount=9; rockCount=2; bushCount=5; break;
-                case SurfaceBiomeId.PineForest: treeCount=7; rockCount=3; treeName="Pine Tree"; leafColor=new Color(0.10f,0.28f,0.20f); break;
-                case SurfaceBiomeId.BirchForest: treeCount=6; rockCount=2; bushCount=2; treeName="Birch Tree"; trunkColor=new Color(0.78f,0.75f,0.62f); leafColor=new Color(0.52f,0.66f,0.28f); break;
-                case SurfaceBiomeId.OakForest: treeCount=6; rockCount=2; bushCount=3; treeName="Oak Tree"; break;
-                case SurfaceBiomeId.Meadow: treeCount=1; rockCount=2; bushCount=5; break;
-                case SurfaceBiomeId.Plains: treeCount=1; rockCount=3; bushCount=2; break;
-                case SurfaceBiomeId.Savanna: treeCount=2; rockCount=3; bushCount=1; treeName="Acacia Tree"; leafColor=new Color(0.53f,0.48f,0.20f); break;
-                case SurfaceBiomeId.Desert: rockCount=5; bushCount=1; break;
-                case SurfaceBiomeId.Tundra: treeCount=1; rockCount=4; treeName="Hardy Pine"; leafColor=new Color(0.29f,0.39f,0.35f); break;
-                case SurfaceBiomeId.Snowfield: treeCount=1; rockCount=3; treeName="Snow Pine"; leafColor=new Color(0.55f,0.68f,0.67f); break;
-                case SurfaceBiomeId.Mountains: treeCount=1; rockCount=7; treeName="Mountain Pine"; break;
-                case SurfaceBiomeId.Swamp: treeCount=5; rockCount=1; bushCount=4; waterCount=2; treeName="Swamp Tree"; trunkColor=new Color(0.20f,0.22f,0.13f); leafColor=new Color(0.24f,0.34f,0.17f); break;
-                case SurfaceBiomeId.Jungle: treeCount=8; rockCount=2; bushCount=5; waterCount=1; treeName="Jungle Tree"; leafColor=new Color(0.08f,0.35f,0.13f); break;
-                case SurfaceBiomeId.BambooForest: treeCount=9; rockCount=1; treeName="Bamboo"; trunkColor=new Color(0.35f,0.52f,0.18f); leafColor=new Color(0.25f,0.48f,0.15f); break;
-                case SurfaceBiomeId.AutumnForest: treeCount=6; rockCount=2; bushCount=2; treeName="Autumn Tree"; leafColor=new Color(0.72f,0.30f,0.08f); break;
-                case SurfaceBiomeId.FlowerFields: treeCount=1; rockCount=1; bushCount=7; break;
-                case SurfaceBiomeId.VolcanicWastes: treeCount=1; rockCount=7; treeName="Ash Tree"; trunkColor=new Color(0.20f,0.18f,0.17f); leafColor=new Color(0.28f,0.20f,0.16f); break;
-                case SurfaceBiomeId.CrystalGrove: treeCount=2; rockCount=5; bushCount=2; treeName="Crystal Tree"; trunkColor=new Color(0.25f,0.49f,0.58f); leafColor=new Color(0.35f,0.72f,0.80f); break;
-                case SurfaceBiomeId.MushroomWoods: treeCount=4; rockCount=2; bushCount=5; treeName="Mushroom Tree"; leafColor=new Color(0.55f,0.30f,0.43f); break;
-                case SurfaceBiomeId.AncientRuins: treeCount=2; rockCount=5; bushCount=2; treeName="Ancient Tree"; break;
-                case SurfaceBiomeId.Ashlands: treeCount=1; rockCount=6; treeName="Burnt Tree"; trunkColor=new Color(0.18f,0.16f,0.15f); leafColor=new Color(0.25f,0.22f,0.19f); break;
-                case SurfaceBiomeId.FrozenWastes: treeCount=1; rockCount=5; treeName="Frozen Pine"; leafColor=new Color(0.42f,0.57f,0.62f); break;
-                case SurfaceBiomeId.Oasis: treeCount=4; bushCount=4; waterCount=3; treeName="Palm Tree"; trunkColor=new Color(0.48f,0.34f,0.17f); leafColor=new Color(0.18f,0.43f,0.20f); break;
-            }
-            var min=1.5f; var max=Mathf.Max(min+0.1f,chunkSize-1.5f);
-            for(var i=0;i<treeCount;i++)
-            {
-                var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateTree(chunk.transform,x,z,treeName,trunkColor,leafColor,random,ResourceId(coordinate,"tree",i));
-            }
-            for(var i=0;i<rockCount;i++)
-            {
-                var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateRock(chunk.transform,x,z,random,biome.Id,ResourceId(coordinate,"rock",i));
-            }
-            for(var i=0;i<bushCount;i++)
-            {
-                var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateForage(chunk.transform,x,z,biome.Id,ResourceId(coordinate,"forage",i));
-            }
-            for(var i=0;i<waterCount;i++)
-            {
-                var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateWaterSource(chunk.transform,x,z,ResourceId(coordinate,"water",i));
+                var worldX = coordinate.x * chunkSize + (x + 0.5f) * cellSize;
+                var worldZ = coordinate.y * chunkSize + (z + 0.5f) * cellSize;
+                var ground = GetLegacyGroundType(biome.Id, worldX, worldZ);
+                if (!LegacyBiomeContentCatalog.TryPick(biome.Id, ground, (float)random.NextDouble(), out var kind))
+                    continue;
+                var resourceId = $"{worldSeed}:{coordinate.x}:{coordinate.y}:{x}:{z}:{kind}";
+                SpawnLegacyFlora(chunk.transform, worldX, worldZ, kind, resourceId, random);
             }
         }
 
-        private string ResourceId(Vector2Int coordinate,string kind,int index) => $"{worldSeed}:{coordinate.x}:{coordinate.y}:{kind}:{index}";
+        private LegacyGroundType GetLegacyGroundType(SurfaceBiomeId biome, float x, float z)
+        {
+            var n = Mathf.PerlinNoise((x + worldSeed * 0.013f) * 0.055f, (z - worldSeed * 0.017f) * 0.055f);
+            switch (biome)
+            {
+                case SurfaceBiomeId.GreenForest: return n > 0.62f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
+                case SurfaceBiomeId.Meadow:
+                case SurfaceBiomeId.BlossomValley:
+                case SurfaceBiomeId.StarfallFields: return n > 0.72f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
+                case SurfaceBiomeId.DenseForest:
+                case SurfaceBiomeId.AncientForest: return n > 0.48f ? LegacyGroundType.Forest : LegacyGroundType.Moss;
+                case SurfaceBiomeId.AutumnForest: return LegacyGroundType.Leaves;
+                case SurfaceBiomeId.Desert: return n < 0.34f ? LegacyGroundType.Dune : n < 0.72f ? LegacyGroundType.Sand : LegacyGroundType.Dry;
+                case SurfaceBiomeId.SnowyForest:
+                case SurfaceBiomeId.SnowyMountains:
+                case SurfaceBiomeId.Tundra: return LegacyGroundType.Snow;
+                case SurfaceBiomeId.Swamp:
+                case SurfaceBiomeId.DeepMire: return n < 0.5f ? LegacyGroundType.Mud : LegacyGroundType.Marsh;
+                case SurfaceBiomeId.RockyMountains: return LegacyGroundType.Rocky;
+                case SurfaceBiomeId.TropicalForest: return LegacyGroundType.Jungle;
+                case SurfaceBiomeId.Savanna: return n < 0.6f ? LegacyGroundType.Dry : LegacyGroundType.Grass;
+                case SurfaceBiomeId.Volcanic: return n < 0.58f ? LegacyGroundType.Basalt : LegacyGroundType.Ash;
+                case SurfaceBiomeId.MushroomForest:
+                case SurfaceBiomeId.LuminousForest: return LegacyGroundType.Mycelium;
+                case SurfaceBiomeId.Ashlands: return n < 0.55f ? LegacyGroundType.Ash : LegacyGroundType.Basalt;
+                case SurfaceBiomeId.RedCanyon: return n < 0.4f ? LegacyGroundType.Dry : n < 0.75f ? LegacyGroundType.Dune : LegacyGroundType.Rocky;
+                case SurfaceBiomeId.CoralShores: return n < 0.62f ? LegacyGroundType.Sand : LegacyGroundType.Grass;
+                case SurfaceBiomeId.ForgottenRuins: return n < 0.55f ? LegacyGroundType.AncientFloor : LegacyGroundType.Grass;
+                case SurfaceBiomeId.WaterfallValley: return n < 0.55f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
+                default: return LegacyGroundType.Grass;
+            }
+        }
 
-        private void CreateTree(Transform parent,float x,float z,string label,Color trunkColor,Color leafColor,System.Random random,string resourceId)
+        private string ResourceId(Vector2Int coordinate, string kind, int index) =>
+            $"{worldSeed}:{coordinate.x}:{coordinate.y}:{kind}:{index}";
+
+        private void SpawnLegacyFlora(Transform parent, float x, float z, string kind, string resourceId, System.Random random)
         {
             if (IsResourceDepleted(resourceId)) return;
+            switch (kind)
+            {
+                case "tree": CreateTree(parent,x,z,"Ağaç","wood",4,6,new Color(.30f,.19f,.10f),new Color(.18f,.42f,.16f),random,resourceId); return;
+                case "oak": CreateTree(parent,x,z,"Meşe","wood",6,9,new Color(.28f,.18f,.09f),new Color(.16f,.34f,.12f),random,resourceId); return;
+                case "beech": CreateTree(parent,x,z,"Kayın","wood",5,7,new Color(.34f,.24f,.15f),new Color(.30f,.48f,.20f),random,resourceId); return;
+                case "maple_red": CreateTree(parent,x,z,"Kızıl Akçaağaç","wood",4,6,new Color(.34f,.22f,.12f),new Color(.72f,.18f,.08f),random,resourceId); return;
+                case "maple_orange": CreateTree(parent,x,z,"Turuncu Akçaağaç","wood",4,6,new Color(.34f,.22f,.12f),new Color(.82f,.38f,.08f),random,resourceId); return;
+                case "birch_yellow": CreateTree(parent,x,z,"Sarı Huş","wood",3,5,new Color(.78f,.75f,.62f),new Color(.60f,.68f,.28f),random,resourceId); return;
+                case "pine_snow": CreateTree(parent,x,z,"Karlı Ladin","wood",5,7,new Color(.34f,.30f,.24f),new Color(.20f,.38f,.34f),random,resourceId); return;
+                case "fir_snow": CreateTree(parent,x,z,"Karlı Köknar","wood",5,8,new Color(.34f,.30f,.24f),new Color(.16f,.32f,.28f),random,resourceId); return;
+                case "swamp_tree": CreateTree(parent,x,z,"Bataklık Ağacı","wood",4,6,new Color(.20f,.22f,.13f),new Color(.24f,.34f,.17f),random,resourceId); return;
+                case "jungle_tree": CreateTree(parent,x,z,"Tropikal Ağaç","wood",6,9,new Color(.30f,.20f,.10f),new Color(.08f,.35f,.13f),random,resourceId); return;
+                case "palm": CreateTree(parent,x,z,"Palmiye","wood",3,6,new Color(.48f,.34f,.17f),new Color(.18f,.43f,.20f),random,resourceId); return;
+                case "banana_tree": CreateTree(parent,x,z,"Muz Ağacı","banana",2,4,new Color(.42f,.30f,.15f),new Color(.28f,.48f,.14f),random,resourceId); return;
+                case "dead_tree": CreateTree(parent,x,z,"Kuru Ağaç","wood",3,4,new Color(.18f,.16f,.14f),new Color(.24f,.20f,.16f),random,resourceId); return;
+                case "giant_mushroom": CreateTree(parent,x,z,"Dev Mantar","mushroom",3,6,new Color(.46f,.24f,.28f),new Color(.68f,.30f,.42f),random,resourceId); return;
+                case "fallen_log": CreateHarvestable(parent,x,z,kind,"wood",3,6,new Color(.28f,.18f,.10f),resourceId); return;
+                case "rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.43f,.44f,.46f),PrimitiveType.Sphere,resourceId); return;
+                case "boulder": CreateRock(parent,x,z,kind,"stone",8,16,new Color(.38f,.39f,.41f),PrimitiveType.Sphere,resourceId); return;
+                case "pebble": CreateRock(parent,x,z,kind,"stone",1,1,new Color(.52f,.53f,.54f),PrimitiveType.Sphere,resourceId); return;
+                case "desert_rock": CreateRock(parent,x,z,kind,"stone",3,8,new Color(.72f,.57f,.34f),PrimitiveType.Sphere,resourceId); return;
+                case "snow_rock": CreateRock(parent,x,z,kind,"stone",4,9,new Color(.62f,.72f,.78f),PrimitiveType.Sphere,resourceId); return;
+                case "mineral_rock": CreateRock(parent,x,z,kind,"copper_ore",1,12,new Color(.55f,.38f,.22f),PrimitiveType.Sphere,resourceId); return;
+                case "obsidian_rock": CreateRock(parent,x,z,kind,"obsidian",2,16,new Color(.15f,.12f,.16f),PrimitiveType.Sphere,resourceId); return;
+                case "crystal_rock": CreateRock(parent,x,z,kind,"crystal_shard",2,14,new Color(.28f,.72f,.88f),PrimitiveType.Cube,resourceId); return;
+                case "cactus": CreateHarvestable(parent,x,z,kind,"cactus_flesh",2,3,new Color(.22f,.43f,.20f),resourceId); return;
+                case "dead_bush": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.48f,.38f,.22f),resourceId); return;
+                case "clay_deposit": CreateHarvestable(parent,x,z,kind,"clay",2,1,new Color(.58f,.38f,.26f),resourceId); return;
+                case "ash_pile": CreateHarvestable(parent,x,z,kind,"ash",2,1,new Color(.30f,.29f,.28f),resourceId); return;
+                case "fern": CreateHarvestable(parent,x,z,kind,"fiber",2,1,new Color(.18f,.40f,.20f),resourceId); return;
+                case "moss_patch": CreateHarvestable(parent,x,z,kind,"moss",2,1,new Color(.24f,.44f,.22f),resourceId); return;
+                case "flower_red": case "flower_yellow": case "flower_blue":
+                    CreateHarvestable(parent,x,z,kind,"flower",1,1,kind=="flower_red"?new Color(.75f,.18f,.18f):kind=="flower_blue"?new Color(.20f,.40f,.78f):new Color(.88f,.72f,.18f),resourceId); return;
+                case "leaf_pile": CreateHarvestable(parent,x,z,kind,"fiber",1,1,new Color(.58f,.36f,.12f),resourceId); return;
+                case "tall_grass": case "reeds": CreateHarvestable(parent,x,z,kind,"fiber",3,1,new Color(.36f,.52f,.20f),resourceId); return;
+                case "lily": CreateHarvestable(parent,x,z,kind,"flower",1,1,new Color(.28f,.58f,.34f),resourceId); return;
+                case "coconut": CreateHarvestable(parent,x,z,kind,"coconut",1,1,new Color(.46f,.32f,.16f),resourceId); return;
+                case "poison_plant": CreateHarvestable(parent,x,z,kind,"poison_herb",1,1,new Color(.38f,.24f,.42f),resourceId); return;
+                case "winter_bush": case "fruit_bush": case "bush":
+                    CreateForage(parent,x,z,kind,kind=="winter_bush"?"winter_berry":kind=="fruit_bush"?"tropical_fruit":"berry",resourceId); return;
+                case "mushroom": CreateForage(parent,x,z,kind,"mushroom",resourceId); return;
+                case "glow_mushroom": CreateForage(parent,x,z,kind,"glow_mushroom",resourceId); return;
+                case "mushroom_purple": case "toxic_shroom": CreateForage(parent,x,z,kind,"toxic_mushroom",resourceId); return;
+                case "ancient_pillar": case "ruin_statue": case "artifact_pile":
+                    CreateDecoration(parent,x,z,kind,resourceId); return;
+            }
+        }
+
+        private void CreateTree(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
+            Color trunkColor,Color leafColor,System.Random random,string resourceId)
+        {
             var height=Mathf.Lerp(2.4f,4.2f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             trunk.name=label; trunk.transform.SetParent(parent,true);
-            trunk.transform.position=new Vector3(x,surface+height*0.5f,z);
-            trunk.transform.localScale=new Vector3(0.42f,height*0.5f,0.42f);
+            trunk.transform.position=new Vector3(x,surface+height*.5f,z);
+            trunk.transform.localScale=new Vector3(.42f,height*.5f,.42f);
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
-            harvest.itemId="wood"; harvest.yield=label=="Bamboo"?2:4; harvest.hitsRequired=4; harvest.displayName=label;
+            harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
             harvest.persistentId=resourceId; harvest.worldStreamer=this;
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crown.name=label+"_Canopy"; crown.transform.SetParent(parent,true);
-            crown.transform.position=new Vector3(x,surface+height+0.45f,z);
+            crown.transform.position=new Vector3(x,surface+height+.45f,z);
             crown.transform.localScale=new Vector3(2f,1.7f,2f);
             var crownCollider=crown.GetComponent<Collider>(); if(crownCollider!=null) Destroy(crownCollider);
             ApplyColor(crown.GetComponent<Renderer>(),leafColor);
         }
 
-        private void CreateRock(Transform parent,float x,float z,System.Random random,SurfaceBiomeId biomeId,string resourceId)
+        private void CreateRock(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
+            Color color,PrimitiveType shape,string resourceId)
         {
-            if (IsResourceDepleted(resourceId)) return;
-            var size=Mathf.Lerp(0.55f,1.35f,(float)random.NextDouble());
-            var surface=GetSurfaceHeight(x,z);
-            var itemId="stone"; var label="Stone Deposit"; var color=new Color(0.43f,0.44f,0.46f);
-            var shape=PrimitiveType.Sphere;
-            switch(biomeId)
-            {
-                case SurfaceBiomeId.CrystalGrove: itemId="crystal"; label="Crystal Cluster"; color=new Color(0.28f,0.78f,0.91f); shape=PrimitiveType.Cube; break;
-                case SurfaceBiomeId.VolcanicWastes:
-                case SurfaceBiomeId.Ashlands: itemId="obsidian"; label="Obsidian Deposit"; color=new Color(0.16f,0.13f,0.15f); break;
-                case SurfaceBiomeId.FrozenWastes:
-                case SurfaceBiomeId.Snowfield: itemId="ice"; label="Ice Deposit"; color=new Color(0.55f,0.78f,0.88f); shape=PrimitiveType.Cube; break;
-                case SurfaceBiomeId.AncientRuins: itemId="ancient_stone"; label="Ancient Stone"; color=new Color(0.57f,0.52f,0.42f); break;
-                case SurfaceBiomeId.Desert: itemId="sandstone"; label="Sandstone"; color=new Color(0.72f,0.57f,0.34f); break;
-            }
+            var size=label=="boulder"?1.5f:Mathf.Lerp(.55f,1.2f,.5f);
             var rock=GameObject.CreatePrimitive(shape);
             rock.name=label; rock.transform.SetParent(parent,true);
-            rock.transform.position=new Vector3(x,surface+size*0.34f,z);
-            rock.transform.localScale=new Vector3(size*1.2f,size*0.75f,size);
-            if(shape==PrimitiveType.Cube) rock.transform.rotation=Quaternion.Euler(12f,31f,8f);
+            rock.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+size*.34f,z);
+            rock.transform.localScale=new Vector3(size*1.2f,size*.75f,size);
             ApplyColor(rock.GetComponent<Renderer>(),color);
             var harvest=rock.AddComponent<HarvestableNode>();
-            harvest.itemId=itemId; harvest.yield=3; harvest.hitsRequired=3; harvest.displayName=label;
+            harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
             harvest.persistentId=resourceId; harvest.worldStreamer=this;
         }
 
-        private void CreateForage(Transform parent,float x,float z,SurfaceBiomeId biomeId,string resourceId)
+        private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,string resourceId)
         {
-            if (IsResourceDepleted(resourceId)) return;
-            var mushroom=biomeId==SurfaceBiomeId.MushroomWoods;
+            var plant=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            plant.name=label; plant.transform.SetParent(parent,true);
+            plant.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.35f,z);
+            plant.transform.localScale=new Vector3(.65f,.55f,.65f);
+            ApplyColor(plant.GetComponent<Renderer>(),color);
+            var harvest=plant.AddComponent<HarvestableNode>();
+            harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
+            harvest.persistentId=resourceId; harvest.worldStreamer=this;
+        }
+
+        private void CreateForage(Transform parent,float x,float z,string label,string itemId,string resourceId)
+        {
             var bush=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            bush.name=mushroom?"Mushroom Cluster":"Berry Bush"; bush.transform.SetParent(parent,true);
-            bush.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+0.48f,z);
-            bush.transform.localScale=new Vector3(1.05f,0.75f,1.05f);
-            ApplyColor(bush.GetComponent<Renderer>(),mushroom?new Color(0.62f,0.28f,0.47f):new Color(0.25f,0.43f,0.19f));
+            bush.name=label; bush.transform.SetParent(parent,true);
+            bush.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.48f,z);
+            bush.transform.localScale=new Vector3(1.05f,.75f,1.05f);
+            var color=itemId=="toxic_mushroom"?new Color(.62f,.12f,.18f):itemId=="glow_mushroom"?new Color(.28f,.68f,.82f):new Color(.25f,.43f,.19f);
+            ApplyColor(bush.GetComponent<Renderer>(),color);
             var food=bush.AddComponent<ConsumableNode>();
-            food.displayName=bush.name; food.nutrition=mushroom?8f:12f; food.hydration=2f; food.usesRemaining=3;
+            food.displayName=label; food.nutrition=itemId=="mushroom"?14f:itemId=="toxic_mushroom"?4f:10f;
+            food.hydration=itemId=="berry"?4f:itemId=="tropical_fruit"?8f:0f; food.usesRemaining=1;
             food.persistentId=resourceId; food.worldStreamer=this;
         }
 
-
-        private void CreateWaterSource(Transform parent,float x,float z,string resourceId)
+        private void CreateDecoration(Transform parent,float x,float z,string label,string resourceId)
         {
-            if(IsResourceDepleted(resourceId)) return;
-            var water=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            water.name="Fresh Water"; water.transform.SetParent(parent,true);
-            water.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+0.08f,z);
-            water.transform.localScale=new Vector3(1.7f,0.06f,1.7f);
-            ApplyColor(water.GetComponent<Renderer>(),new Color(0.12f,0.48f,0.72f,0.82f));
-            var source=water.AddComponent<ConsumableNode>();
-            source.displayName="Fresh Water"; source.hydration=22f; source.usesRemaining=6;
-            source.persistentId=resourceId; source.worldStreamer=this;
+            var primitive=label=="ancient_pillar"?PrimitiveType.Cylinder:PrimitiveType.Cube;
+            var obj=GameObject.CreatePrimitive(primitive);
+            obj.name=label; obj.transform.SetParent(parent,true);
+            obj.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.8f,z);
+            obj.transform.localScale=label=="ancient_pillar"?new Vector3(.7f,1.6f,.7f):new Vector3(1.2f,1.2f,1.2f);
+            ApplyColor(obj.GetComponent<Renderer>(),new Color(.48f,.45f,.37f));
+            var collider=obj.GetComponent<Collider>(); if(collider!=null) collider.isTrigger=true;
         }
 
         private void ApplyColor(Renderer renderer,Color color)
