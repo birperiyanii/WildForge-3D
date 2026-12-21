@@ -54,12 +54,15 @@ namespace WildForge.World
     public sealed class BiomeCatalog : ScriptableObject
     {
         [SerializeField] private List<BiomeDefinition> surfaceBiomes = new List<BiomeDefinition>();
+        [NonSerialized] private bool _ownsRuntimeDefinitions;
         public IReadOnlyList<BiomeDefinition> SurfaceBiomes => surfaceBiomes;
 
         public static BiomeCatalog CreateRuntimeDefaults()
         {
             var catalog = CreateInstance<BiomeCatalog>();
             catalog.name = "Runtime Biome Catalog";
+            catalog.hideFlags = HideFlags.DontSave;
+            catalog._ownsRuntimeDefinitions = true;
             catalog.surfaceBiomes = new List<BiomeDefinition>();
             foreach (SurfaceBiomeId id in Enum.GetValues(typeof(SurfaceBiomeId)))
             {
@@ -71,6 +74,7 @@ namespace WildForge.World
                 GetDefaults(id, out temperature, out moisture, out elevation, out weight, out color);
                 var definition = CreateInstance<BiomeDefinition>();
                 definition.name = "RuntimeBiome_" + id;
+                definition.hideFlags = HideFlags.DontSave;
                 definition.ConfigureRuntime(id, temperature, moisture, elevation, weight, color);
                 catalog.surfaceBiomes.Add(definition);
             }
@@ -159,7 +163,7 @@ namespace WildForge.World
 
         private void OnDestroy()
         {
-            if (surfaceBiomes == null) return;
+            if (!_ownsRuntimeDefinitions || surfaceBiomes == null) return;
             foreach (var biome in surfaceBiomes)
                 if (biome != null) Destroy(biome);
         }
