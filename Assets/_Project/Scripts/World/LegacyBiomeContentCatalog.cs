@@ -218,6 +218,57 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
                 cumulative += rule.Probability;
                 if (roll < cumulative) { kind = rule.Kind; return true; }
             }
+            return TrySharedGroundPick(biome, ground, roll, out kind);
+        }
+
+        private static bool TrySharedGroundPick(SurfaceBiomeId biome, LegacyGroundType ground, float roll, out string kind)
+        {
+            if (ground == LegacyGroundType.Sand)
+            {
+                if (roll < .02f) { kind = "rock"; return true; }
+                if (roll < .04f) { kind = "pebble"; return true; }
+            }
+            if (ground == LegacyGroundType.Rocky)
+            {
+                string[] kinds;
+                float[] chances;
+                switch (biome)
+                {
+                    case SurfaceBiomeId.DenseForest:
+                        kinds = new[] { "oak", "rock", "boulder", "fern", "pebble" };
+                        chances = new[] { .06f, .08f, .03f, .04f, .02f }; break;
+                    case SurfaceBiomeId.Desert:
+                        kinds = new[] { "desert_rock", "boulder", "pebble", "cactus" };
+                        chances = new[] { .10f, .04f, .03f, .01f }; break;
+                    case SurfaceBiomeId.Savanna:
+                        kinds = new[] { "desert_rock", "boulder", "dead_bush" };
+                        chances = new[] { .06f, .03f, .02f }; break;
+                    case SurfaceBiomeId.Tundra:
+                        kinds = new[] { "snow_rock", "boulder", "moss_patch" };
+                        chances = new[] { .06f, .03f, .02f }; break;
+                    case SurfaceBiomeId.AncientForest:
+                        kinds = new[] { "oak", "rock", "boulder" };
+                        chances = new[] { .05f, .06f, .03f }; break;
+                    case SurfaceBiomeId.LuminousForest:
+                        kinds = new[] { "crystal_rock", "rock" };
+                        chances = new[] { .02f, .05f }; break;
+                    case SurfaceBiomeId.WaterfallValley:
+                        kinds = new[] { "rock", "boulder", "moss_patch" };
+                        chances = new[] { .06f, .03f, .03f }; break;
+                    case SurfaceBiomeId.StarfallFields:
+                        kinds = new[] { "crystal_rock", "boulder" };
+                        chances = new[] { .03f, .03f }; break;
+                    default:
+                        kinds = new[] { "rock", "tree", "tall_grass", "boulder", "pebble" };
+                        chances = new[] { .11f, .03f, .03f, .035f, .025f }; break;
+                }
+                var cumulative = 0f;
+                for (var i = 0; i < kinds.Length; i++)
+                {
+                    cumulative += chances[i];
+                    if (roll < cumulative) { kind = kinds[i]; return true; }
+                }
+            }
             kind = null;
             return false;
         }
