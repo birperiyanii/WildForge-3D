@@ -1,5 +1,6 @@
 using UnityEngine;
 using WildForge.Survival;
+using WildForge.World;
 
 namespace WildForge.Interaction
 {
@@ -10,13 +11,19 @@ namespace WildForge.Interaction
         [Min(0f)] public float energyRestore = 0f;
         [Min(1)] public int usesRemaining = 4;
         public string displayName = "Consumable";
+        [HideInInspector] public string persistentId;
+        [HideInInspector] public WorldStreamer worldStreamer;
 
         public bool TryConsume(SurvivalVitals vitals)
         {
             if (vitals == null || usesRemaining <= 0) return false;
             vitals.Consume(nutrition, hydration, energyRestore);
             usesRemaining--;
-            if (usesRemaining <= 0) Destroy(gameObject);
+            if (usesRemaining <= 0)
+            {
+                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId);
+                Destroy(gameObject);
+            }
             return true;
         }
     }
