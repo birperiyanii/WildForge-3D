@@ -56,7 +56,14 @@ namespace WildForge.World
             if (target != null && WorldToChunk(target.position) != _lastCenter) RefreshChunks(false);
         }
 
-        public float GetSurfaceHeight(float worldX, float worldZ) => SampleHeight(worldX, worldZ);
+        public float GetSurfaceHeight(float worldX, float worldZ)
+        {
+            var height = SampleHeight(worldX, worldZ);
+            var biome = GetBiomeAt(worldX, worldZ);
+            if (biome != null && biome.Id == SurfaceBiomeId.Mountains)
+                height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
+            return height;
+        }
 
         public BiomeDefinition GetBiomeAt(float worldX, float worldZ)
         {
@@ -149,10 +156,7 @@ namespace WildForge.World
                 var index = z * side + x;
                 var worldX = offsetX + (float)x / resolution * chunkSize;
                 var worldZ = offsetZ + (float)z / resolution * chunkSize;
-                var height = SampleHeight(worldX, worldZ);
-                var biome = GetBiomeAt(worldX, worldZ);
-                if (biome != null && biome.Id == SurfaceBiomeId.Mountains)
-                    height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
+                var height = GetSurfaceHeight(worldX, worldZ);
                 vertices[index] = new Vector3((float)x / resolution * chunkSize, height, (float)z / resolution * chunkSize);
                 uvs[index] = new Vector2((float)x / resolution, (float)z / resolution);
             }
@@ -178,10 +182,10 @@ namespace WildForge.World
                 var index = z * side + x;
                 var worldX = offsetX + (float)x / resolution * chunkSize;
                 var worldZ = offsetZ + (float)z / resolution * chunkSize;
-                var left = SampleHeight(worldX - sampleStep, worldZ);
-                var right = SampleHeight(worldX + sampleStep, worldZ);
-                var down = SampleHeight(worldX, worldZ - sampleStep);
-                var up = SampleHeight(worldX, worldZ + sampleStep);
+                var left = GetSurfaceHeight(worldX - sampleStep, worldZ);
+                var right = GetSurfaceHeight(worldX + sampleStep, worldZ);
+                var down = GetSurfaceHeight(worldX, worldZ - sampleStep);
+                var up = GetSurfaceHeight(worldX, worldZ + sampleStep);
                 normals[index] = new Vector3(left - right, sampleStep * 2f, down - up).normalized;
             }
             mesh.normals = normals;
