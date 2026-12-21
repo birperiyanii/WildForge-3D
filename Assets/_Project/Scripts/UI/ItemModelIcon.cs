@@ -19,7 +19,7 @@ namespace WildForge.UI
             if (iconCamera == null) Initialize();
             var root = new GameObject("Icon_"+id);
             root.transform.SetParent(stage.transform,false);
-            WorldVisualFactory.Build(root.transform,id,new Vector3(1.4f,1.4f,1.4f),
+            if (!ItemVisuals.Build(root.transform,id,material)) WorldVisualFactory.Build(root.transform,id,new Vector3(1.4f,1.4f,1.4f),
                 id=="wood" ? new Color(.45f,.27f,.12f) : new Color(.48f,.50f,.52f),material);
             foreach(var t in root.GetComponentsInChildren<Transform>()) t.gameObject.layer=IconLayer;
             var target=new RenderTexture(96,96,16,RenderTextureFormat.ARGB32) { name="ItemIcon_"+id };
