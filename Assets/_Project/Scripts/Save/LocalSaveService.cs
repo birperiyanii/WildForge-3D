@@ -10,7 +10,7 @@ namespace WildForge.Save
     [Serializable]
     public sealed class PlayerSaveData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 3;
         public string worldId = "default-world";
         public Vector3 playerPosition;
         public InventorySnapshot inventory;
@@ -20,7 +20,7 @@ namespace WildForge.Save
 
     public static class LocalSaveService
     {
-        private const int CurrentSchemaVersion = 2;
+        private const int CurrentSchemaVersion = 3;
         private static string SavePath => Path.Combine(Application.persistentDataPath, "wildforge_world_01.json");
 
         public static bool Save(Transform player, PlayerInventory inventory, string worldId = "default-world", SurvivalVitals vitals = null, WorldClock clock = null)
