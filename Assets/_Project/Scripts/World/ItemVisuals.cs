@@ -69,6 +69,38 @@ namespace WildForge.World
                 for(int i=0;i<4;i++) P(r,PrimitiveType.Cube,new Vector3((i-1.5f)*.23f,0,0),new Vector3(.21f,.85f,.15f),wood*(.85f+i*.07f),m);
                 return true;
             }
+            if(id=="campfire") {
+                for(int i=0;i<8;i++) { float a=i*Mathf.PI/4; P(r,PrimitiveType.Sphere,new Vector3(Mathf.Cos(a)*.43f,-.22f,Mathf.Sin(a)*.43f),new Vector3(.25f,.22f,.25f),metal,m); }
+                P(r,PrimitiveType.Cylinder,new Vector3(0,-.12f,0),new Vector3(.15f,.35f,.15f),wood,m,65);
+                P(r,PrimitiveType.Sphere,new Vector3(0,.15f,0),new Vector3(.34f,.60f,.34f),gold,m); return true;
+            }
+            if(id=="flower" || id.Contains("mushroom") || id=="poison_herb" || id=="fiber" || id=="moss") {
+                P(r,PrimitiveType.Cylinder,new Vector3(0,-.05f,0),new Vector3(.10f,.40f,.10f),green,m);
+                Color c=id=="flower"?gold:id.Contains("mushroom")?red:green;
+                P(r,PrimitiveType.Sphere,new Vector3(0,.28f,0),new Vector3(.60f,.24f,.60f),c,m);
+                P(r,PrimitiveType.Sphere,new Vector3(.20f,-.12f,0),new Vector3(.35f,.14f,.24f),green,m); return true;
+            }
+            if(id=="sand" || id=="clay" || id=="ash" || id=="manure") {
+                Color c=id=="sand"?new Color(.78f,.68f,.42f):id=="clay"?new Color(.60f,.39f,.29f):dark;
+                P(r,PrimitiveType.Sphere,Vector3.zero,new Vector3(.95f,.38f,.80f),c,m); return true;
+            }
+            if(id=="wooden_bowl" || id=="bowl_water" || id=="boiled_water") {
+                P(r,PrimitiveType.Cylinder,Vector3.zero,new Vector3(.80f,.18f,.80f),wood,m);
+                P(r,PrimitiveType.Cylinder,new Vector3(0,.18f,0),new Vector3(.63f,.02f,.63f),id=="wooden_bowl"?dark:new Color(.20f,.59f,.84f),m); return true;
+            }
+            if(id=="bandage" || id=="medicine" || id=="herbal_remedy" || id=="antidote") {
+                P(r,PrimitiveType.Cylinder,Vector3.zero,new Vector3(.38f,.38f,.38f),new Color(.88f,.85f,.74f),m);
+                P(r,PrimitiveType.Cylinder,new Vector3(0,.39f,0),new Vector3(.22f,.10f,.22f),wood,m);
+                P(r,PrimitiveType.Cube,new Vector3(0,0,-.19f),new Vector3(.20f,.13f,.04f),red,m); return true;
+            }
+            if(id=="rope" || id=="ancient_coin" || id=="relic" || id=="recipe_scroll") {
+                P(r,PrimitiveType.Cylinder,Vector3.zero,new Vector3(.65f,.13f,.65f),id=="ancient_coin"?gold:wood,m,30);
+                P(r,PrimitiveType.Cylinder,new Vector3(0,.15f,0),new Vector3(.42f,.08f,.42f),gold,m,30); return true;
+            }
+            if(id=="rail" || id=="minecart" || id=="elevator" || id=="rail_stop" || id=="lamp" || id=="miner_lantern") {
+                P(r,PrimitiveType.Cube,Vector3.zero,new Vector3(.72f,.45f,.60f),metal,m);
+                P(r,PrimitiveType.Cube,new Vector3(0,.27f,0),new Vector3(.52f,.10f,.42f),dark,m); return true;
+            }
             return false;
         }
     }
