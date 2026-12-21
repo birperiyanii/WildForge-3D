@@ -40,9 +40,11 @@ namespace WildForge.Bootstrap
         {
             var player = new GameObject("Player");
             player.tag = "Player";
+            player.layer = 2;
             player.transform.position = new Vector3(0f, 8f, 0f);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Body";
+            body.layer = 2;
             body.transform.SetParent(player.transform, false);
             body.transform.localPosition = Vector3.up;
             Destroy(body.GetComponent<Collider>());
