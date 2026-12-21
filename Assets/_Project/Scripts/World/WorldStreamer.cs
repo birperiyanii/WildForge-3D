@@ -631,7 +631,8 @@ namespace WildForge.World
             ApplyColor(plant.GetComponent<Renderer>(),color);
             var harvest=plant.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
-                        harvest.persistentId=resourceId; harvest.worldStreamer=this; harvest.sourceKind=label; harvest.regrowSeconds=LegacyNatureCatalog.GetRegrowSeconds(label);
+                        harvest.persistentId=resourceId; harvest.worldStreamer=this;
+            LegacyNatureCatalog.ConfigureHarvestable(harvest,label,random);
         }
 
         private void CreateForage(Transform parent,float x,float z,string label,string itemId,string resourceId)
