@@ -604,36 +604,62 @@ namespace WildForge.World
             }
         }
 
+        private GameObject CreateLegacyVisual(string assetKey,Transform parent,Vector3 position,Vector3 scale,
+            PrimitiveType fallbackShape,Color fallbackColor)
+        {
+            var prefab=Resources.Load<GameObject>("LegacyWorld/"+assetKey);
+            GameObject visual;
+            if(prefab!=null)
+            {
+                visual=Instantiate(prefab,parent);
+                visual.transform.position=position;
+                visual.transform.localScale=scale;
+                var sprite=visual.GetComponent<SpriteRenderer>();
+                if(sprite!=null)sprite.color=Color.white;
+                if(visual.GetComponent<Collider>()==null)visual.AddComponent<BoxCollider>();
+            }
+            else
+            {
+                visual=GameObject.CreatePrimitive(fallbackShape);
+                visual.transform.SetParent(parent,true);
+                visual.transform.position=position;
+                visual.transform.localScale=scale;
+                ApplyColor(visual.GetComponent<Renderer>(),fallbackColor);
+            }
+            return visual;
+        }
+
         private void CreateTree(Transform parent,float x,float z,string label,string sourceKind,string itemId,int amount,int hits,
             Color trunkColor,Color leafColor,System.Random random,string resourceId)
         {
             var height=Mathf.Lerp(2.4f,4.2f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
-            var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            trunk.name=label; trunk.transform.SetParent(parent,true);
-            trunk.transform.position=new Vector3(x,surface+height*.5f,z);
-            trunk.transform.localScale=new Vector3(.42f,height*.5f,.42f);
+            var trunk=CreateLegacyVisual(sourceKind,parent,new Vector3(x,surface+height*.5f,z),
+                new Vector3(2.1f,height,0.2f),PrimitiveType.Cylinder,trunkColor);
+            trunk.name=label;
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
                         harvest.persistentId=resourceId; harvest.worldStreamer=this;
             LegacyNatureCatalog.ConfigureHarvestable(harvest,sourceKind,random);
-            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            crown.name=label+"_Canopy"; crown.transform.SetParent(trunk.transform,true);
-            crown.transform.position=new Vector3(x,surface+height+.45f,z);
-            crown.transform.localScale=new Vector3(2f,1.7f,2f);
-            var crownCollider=crown.GetComponent<Collider>(); if(crownCollider!=null) Destroy(crownCollider);
-            ApplyColor(crown.GetComponent<Renderer>(),leafColor);
+            if (trunk.GetComponent<SpriteRenderer>() == null)
+            {
+                var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.name=label+"_Canopy"; crown.transform.SetParent(trunk.transform,true);
+                crown.transform.position=new Vector3(x,surface+height+.45f,z);
+                crown.transform.localScale=new Vector3(2f,1.7f,2f);
+                var crownCollider=crown.GetComponent<Collider>(); if(crownCollider!=null) Destroy(crownCollider);
+                ApplyColor(crown.GetComponent<Renderer>(),leafColor);
+            }
         }
 
         private void CreateRock(Transform parent,float x,float z,string label,string itemId,int amount,int hits,
             Color color,PrimitiveType shape,System.Random random,string resourceId)
         {
             var size=label=="boulder"?1.5f:Mathf.Lerp(.55f,1.2f,.5f);
-            var rock=GameObject.CreatePrimitive(shape);
-            rock.name=label; rock.transform.SetParent(parent,true);
-            rock.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+size*.34f,z);
-            rock.transform.localScale=new Vector3(size*1.2f,size*.75f,size);
+            var rock=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+size*.34f,z),
+                new Vector3(size*1.2f,size*.75f,size),shape,color);
+            rock.name=label;
             ApplyColor(rock.GetComponent<Renderer>(),color);
             var harvest=rock.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
@@ -643,10 +669,9 @@ namespace WildForge.World
 
         private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,System.Random random,string resourceId)
         {
-            var plant=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            plant.name=label; plant.transform.SetParent(parent,true);
-            plant.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.35f,z);
-            plant.transform.localScale=new Vector3(.65f,.55f,.65f);
+            var plant=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.35f,z),
+                new Vector3(.9f,.9f,.2f),PrimitiveType.Sphere,color);
+            plant.name=label;
             ApplyColor(plant.GetComponent<Renderer>(),color);
             var harvest=plant.AddComponent<HarvestableNode>();
             harvest.itemId=itemId; harvest.yield=amount; harvest.hitsRequired=hits; harvest.displayName=label;
@@ -656,11 +681,10 @@ namespace WildForge.World
 
         private void CreateForage(Transform parent,float x,float z,string label,string itemId,string resourceId)
         {
-            var bush=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            bush.name=label; bush.transform.SetParent(parent,true);
-            bush.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.48f,z);
-            bush.transform.localScale=new Vector3(1.05f,.75f,1.05f);
             var color=itemId=="toxic_mushroom"?new Color(.62f,.12f,.18f):itemId=="glow_mushroom"?new Color(.28f,.68f,.82f):new Color(.25f,.43f,.19f);
+            var bush=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.48f,z),
+                new Vector3(1.05f,.9f,.2f),PrimitiveType.Sphere,color);
+            bush.name=label;
             ApplyColor(bush.GetComponent<Renderer>(),color);
             var food=bush.AddComponent<ConsumableNode>();
             food.displayName=label; food.nutrition=itemId=="mushroom"?14f:itemId=="toxic_mushroom"?4f:10f;
@@ -671,10 +695,9 @@ namespace WildForge.World
         private void CreateDecoration(Transform parent,float x,float z,string label,string resourceId)
         {
             var primitive=label=="ancient_pillar"?PrimitiveType.Cylinder:PrimitiveType.Cube;
-            var obj=GameObject.CreatePrimitive(primitive);
-            obj.name=label; obj.transform.SetParent(parent,true);
-            obj.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+.8f,z);
-            obj.transform.localScale=label=="ancient_pillar"?new Vector3(.7f,1.6f,.7f):new Vector3(1.2f,1.2f,1.2f);
+            var scale=label=="ancient_pillar"?new Vector3(.7f,1.6f,.2f):new Vector3(1.2f,1.2f,.2f);
+            var obj=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.8f,z),scale,primitive,new Color(.48f,.45f,.37f));
+            obj.name=label;
             ApplyColor(obj.GetComponent<Renderer>(),new Color(.48f,.45f,.37f));
             var collider=obj.GetComponent<Collider>(); if(collider!=null) collider.isTrigger=true;
         }
@@ -682,6 +705,7 @@ namespace WildForge.World
         private void ApplyColor(Renderer renderer,Color color)
         {
             if(renderer==null)return;
+            if(renderer is SpriteRenderer spriteRenderer){spriteRenderer.color=color;return;}
             renderer.sharedMaterial=_terrainMaterial;
             renderer.GetPropertyBlock(_propertyBlock);
             _propertyBlock.SetColor("_BaseColor",color);
