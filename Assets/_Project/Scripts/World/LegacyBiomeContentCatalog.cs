@@ -98,6 +98,18 @@ namespace WildForge.World
             new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"jungle_tree",.04f), new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"fern",.06f),
             new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"tall_grass",.06f),
 
+            new(SurfaceBiomeId.DenseForest, LegacyGroundType.Grass,"tree",.06f), new(SurfaceBiomeId.DenseForest, LegacyGroundType.Grass,"fern",.05f),
+            new(SurfaceBiomeId.DenseForest, LegacyGroundType.Grass,"tall_grass",.08f), new(SurfaceBiomeId.DenseForest, LegacyGroundType.Grass,"bush",.03f),
+            new(SurfaceBiomeId.AutumnForest, LegacyGroundType.Grass,"birch_yellow",.04f), new(SurfaceBiomeId.AutumnForest, LegacyGroundType.Grass,"maple_orange",.02f),
+            new(SurfaceBiomeId.AutumnForest, LegacyGroundType.Grass,"tall_grass",.07f), new(SurfaceBiomeId.AutumnForest, LegacyGroundType.Grass,"bush",.02f),
+            new(SurfaceBiomeId.Desert, LegacyGroundType.Grass,"palm",.12f), new(SurfaceBiomeId.Desert, LegacyGroundType.Grass,"tall_grass",.1f),
+            new(SurfaceBiomeId.Desert, LegacyGroundType.Grass,"bush",.03f),
+            new(SurfaceBiomeId.RockyMountains, LegacyGroundType.Grass,"tree",.02f), new(SurfaceBiomeId.RockyMountains, LegacyGroundType.Grass,"tall_grass",.06f),
+            new(SurfaceBiomeId.RockyMountains, LegacyGroundType.Grass,"rock",.03f), new(SurfaceBiomeId.RockyMountains, LegacyGroundType.Grass,"pebble",.02f),
+            new(SurfaceBiomeId.RockyMountains, LegacyGroundType.Grass,"bush",.01f),
+            new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"palm",.05f), new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"jungle_tree",.04f),
+            new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"fern",.06f), new(SurfaceBiomeId.TropicalForest, LegacyGroundType.Grass,"tall_grass",.06f),
+
             // Savanna and Tundra
             new(SurfaceBiomeId.Savanna, LegacyGroundType.Dry,"tall_grass",.09f), new(SurfaceBiomeId.Savanna, LegacyGroundType.Dry,"dead_bush",.03f),
             new(SurfaceBiomeId.Savanna, LegacyGroundType.Dry,"tree",.012f), new(SurfaceBiomeId.Savanna, LegacyGroundType.Dry,"desert_rock",.012f),
@@ -122,7 +134,7 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
             new(SurfaceBiomeId.AncientForest, LegacyGroundType.Moss,"fallen_log",.025f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Moss,"fern",.08f),
             new(SurfaceBiomeId.AncientForest, LegacyGroundType.Moss,"moss_patch",.06f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Moss,"mushroom",.03f),
             new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"oak",.14f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"fern",.06f),
-            new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"fallen_log",.02f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"mushroom",.03f),
+            new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"fallen_log",.02f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"mushroom",.03f), new(SurfaceBiomeId.AncientForest, LegacyGroundType.Forest,"ruin_statue",.0015f),
 
             // Luminous Forest
             new(SurfaceBiomeId.LuminousForest, LegacyGroundType.Mycelium,"glow_mushroom",.07f), new(SurfaceBiomeId.LuminousForest, LegacyGroundType.Mycelium,"tree",.05f),
@@ -153,8 +165,8 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
             new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"fruit_bush",.015f), new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"tall_grass",.05f),
 
             new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"palm",.05f),
-            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"coconut",.01f),
-            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"pebble",.01f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"coconut",.012f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Sand,"pebble",.02f),
 
             // Deep Mire
             new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"swamp_tree",.07f), new(SurfaceBiomeId.DeepMire, LegacyGroundType.Mud,"reeds",.06f),
