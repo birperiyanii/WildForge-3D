@@ -639,7 +639,7 @@ namespace WildForge.World
             var height=Mathf.Lerp(2.4f,4.2f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
             var trunk=CreateLegacyVisual(sourceKind,parent,new Vector3(x,surface+height*.5f,z),
-                new Vector3(2.1f,height,0.2f),PrimitiveType.Cylinder,trunkColor);
+                new Vector3(2.1f,height,2.1f),PrimitiveType.Cylinder,trunkColor);
             trunk.name=label;
             ApplyColor(trunk.GetComponent<Renderer>(),trunkColor);
             var harvest=trunk.AddComponent<HarvestableNode>();
@@ -665,7 +665,7 @@ namespace WildForge.World
         private void CreateHarvestable(Transform parent,float x,float z,string label,string itemId,int amount,int hits,Color color,System.Random random,string resourceId)
         {
             var plant=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.35f,z),
-                new Vector3(.9f,.9f,.2f),PrimitiveType.Sphere,color);
+                new Vector3(.9f,.9f,.9f),PrimitiveType.Sphere,color);
             plant.name=label;
             ApplyColor(plant.GetComponent<Renderer>(),color);
             var harvest=plant.AddComponent<HarvestableNode>();
@@ -678,7 +678,7 @@ namespace WildForge.World
         {
             var color=itemId=="toxic_mushroom"?new Color(.62f,.12f,.18f):itemId=="glow_mushroom"?new Color(.28f,.68f,.82f):new Color(.25f,.43f,.19f);
             var bush=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.48f,z),
-                new Vector3(1.05f,.9f,.2f),PrimitiveType.Sphere,color);
+                new Vector3(1.05f,.9f,1.05f),PrimitiveType.Sphere,color);
             bush.name=label;
             ApplyColor(bush.GetComponent<Renderer>(),color);
             var food=bush.AddComponent<ConsumableNode>();
@@ -692,7 +692,7 @@ namespace WildForge.World
         private void CreateDecoration(Transform parent,float x,float z,string label,string resourceId)
         {
             var primitive=label=="ancient_pillar"?PrimitiveType.Cylinder:PrimitiveType.Cube;
-            var scale=label=="ancient_pillar"?new Vector3(.7f,1.6f,.2f):new Vector3(1.2f,1.2f,.2f);
+            var scale=label=="ancient_pillar"?new Vector3(.7f,1.6f,.7f):new Vector3(1.2f,1.2f,1.2f);
             var obj=CreateLegacyVisual(label,parent,new Vector3(x,GetSurfaceHeight(x,z)+.8f,z),scale,primitive,new Color(.48f,.45f,.37f));
             obj.name=label;
             ApplyColor(obj.GetComponent<Renderer>(),new Color(.48f,.45f,.37f));
