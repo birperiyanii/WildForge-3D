@@ -265,34 +265,117 @@ namespace WildForge.World
 
         private LegacyGroundType GetLegacyGroundType(SurfaceBiomeId biome, float x, float z)
         {
-            var n = Mathf.PerlinNoise((x + worldSeed * 0.013f) * 0.055f, (z - worldSeed * 0.017f) * 0.055f);
+            var tx = Mathf.FloorToInt(x / TileSize);
+            var ty = Mathf.FloorToInt(z / TileSize);
+            var local = LegacyWorldNoise.Fbm(_seedElevation, tx, ty, 34f, 4);
+            var elevation = local * .55f + LegacyWorldNoise.Fbm(_seedContinent, tx, ty, 240f, 3) * .65f - .10f;
+            var water = GetBiomeWaterType(biome);
+            if (elevation < .30f) return LegacyGroundType.DeepWater;
+            if (elevation < .335f) return water == "frozen" ? LegacyGroundType.Ice : water == "marsh" ? LegacyGroundType.Marsh : LegacyGroundType.Water;
+            if (elevation < .36f) return water == "frozen" ? LegacyGroundType.Snow : water == "marsh" ? LegacyGroundType.Mud : LegacyGroundType.Sand;
+            if (elevation < .66f)
+            {
+                var river = LegacyWorldNoise.Fbm(_seedRiver, tx, ty, 95f, 3);
+                var width = .008f + Mathf.Max(0f, .62f - elevation) * .06f;
+                if (Mathf.Abs(river - .5f) < width)
+                    return water == "dry" ? LegacyGroundType.Dry : water == "frozen" ? LegacyGroundType.Ice :
+                        water == "marsh" ? LegacyGroundType.Marsh : water == "lava" ? LegacyGroundType.Lava : LegacyGroundType.Water;
+                if (Mathf.Abs(river - .5f) < width + .004f && elevation < .45f)
+                    return water == "frozen" ? LegacyGroundType.Snow : water == "marsh" ? LegacyGroundType.Mud : LegacyGroundType.Sand;
+            }
+            if (local < .29f && elevation < .6f)
+            {
+                if (water == "dry")
+                {
+                    if (LegacyWorldNoise.Hash2(_seedOasis, tx >> 5, ty >> 5) < .35f)
+                        return local < .245f ? LegacyGroundType.Water : LegacyGroundType.Grass;
+                    return LegacyGroundType.Dry;
+                }
+                return water == "frozen" ? LegacyGroundType.Ice : water == "marsh" ? LegacyGroundType.Marsh :
+                    water == "lava" ? LegacyGroundType.Lava : LegacyGroundType.Water;
+            }
+            if (water == "marsh" && elevation < .6f)
+            {
+                if (local < .43f) return LegacyGroundType.Marsh;
+                if (local < .47f) return LegacyGroundType.Mud;
+            }
+            if (water == "ponds" && local < .315f && elevation < .6f) return LegacyGroundType.Water;
+
+            var moist = LegacyWorldNoise.Fbm(_seedMoisture, tx, ty, 26f, 3);
+            if (biome == SurfaceBiomeId.SnowyMountains)
+            {
+                if (elevation > .70f) return LegacyGroundType.Mountain;
+                if (elevation > .6f) return moist > .6f ? LegacyGroundType.Rocky : LegacyGroundType.Snow;
+                return LegacyGroundType.Snow;
+            }
+            if (biome == SurfaceBiomeId.RockyMountains)
+            {
+                if (elevation > .76f) return LegacyGroundType.Mountain;
+                if (elevation > .5f && Mathf.Abs(LegacyWorldNoise.Fbm(_seedCliff, tx, ty, 40f, 2) - .5f) < .024f &&
+                    LegacyWorldNoise.Fbm(_seedPass, tx, ty, 14f, 2) > .40f) return LegacyGroundType.Cliff;
+                return elevation > .56f || moist > .62f ? LegacyGroundType.Rocky : LegacyGroundType.Grass;
+            }
+            if (biome == SurfaceBiomeId.Volcanic)
+            {
+                if (elevation > .78f) return LegacyGroundType.Mountain;
+                if (Mathf.Abs(LegacyWorldNoise.Fbm(_seedCliff, tx, ty, 30f, 2) - .5f) < .022f) return LegacyGroundType.Lava;
+                return moist > .55f ? LegacyGroundType.Ash : LegacyGroundType.Basalt;
+            }
+            if (elevation > .74f) return LegacyGroundType.Mountain;
+            if (elevation > .64f) return LegacyGroundType.Rocky;
             switch (biome)
             {
-                case SurfaceBiomeId.GreenForest: return n > 0.62f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
-                case SurfaceBiomeId.Meadow:
-                case SurfaceBiomeId.BlossomValley:
-                case SurfaceBiomeId.StarfallFields: return n > 0.72f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
-                case SurfaceBiomeId.DenseForest:
-                case SurfaceBiomeId.AncientForest: return n > 0.48f ? LegacyGroundType.Forest : LegacyGroundType.Moss;
-                case SurfaceBiomeId.AutumnForest: return LegacyGroundType.Leaves;
-                case SurfaceBiomeId.Desert: return n < 0.34f ? LegacyGroundType.Dune : n < 0.72f ? LegacyGroundType.Sand : LegacyGroundType.Dry;
+                case SurfaceBiomeId.Meadow: return moist > .66f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
+                case SurfaceBiomeId.DenseForest: return moist > .58f ? LegacyGroundType.Moss : moist < .30f ? LegacyGroundType.Grass : LegacyGroundType.Forest;
+                case SurfaceBiomeId.AutumnForest: return moist < .32f ? LegacyGroundType.Grass : LegacyGroundType.Leaves;
+                case SurfaceBiomeId.Desert: return moist > .62f ? LegacyGroundType.Sand : moist < .28f ? LegacyGroundType.Dry : LegacyGroundType.Dune;
+                case SurfaceBiomeId.SnowyForest: return LegacyGroundType.Snow;
+                case SurfaceBiomeId.Swamp: return moist > .4f ? LegacyGroundType.Mud : LegacyGroundType.Grass;
+                case SurfaceBiomeId.TropicalForest: return moist < .3f ? LegacyGroundType.Grass : LegacyGroundType.Jungle;
+                case SurfaceBiomeId.MushroomForest: return LegacyGroundType.Mycelium;
+                case SurfaceBiomeId.Savanna: return moist > .6f ? LegacyGroundType.Grass : LegacyGroundType.Dry;
+                case SurfaceBiomeId.Tundra: return moist > .62f ? LegacyGroundType.Grass : LegacyGroundType.Snow;
+                case SurfaceBiomeId.AncientForest: return moist < .45f ? LegacyGroundType.Forest : LegacyGroundType.Moss;
+                case SurfaceBiomeId.LuminousForest: return moist < .42f ? LegacyGroundType.Moss : LegacyGroundType.Mycelium;
+                case SurfaceBiomeId.Ashlands: return moist > .6f ? LegacyGroundType.Basalt : LegacyGroundType.Ash;
+                case SurfaceBiomeId.BlossomValley: return moist > .68f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
+                case SurfaceBiomeId.RedCanyon:
+                    if (elevation > .5f && Mathf.Abs(LegacyWorldNoise.Fbm(_seedCliff, tx, ty, 36f, 2) - .5f) < .03f &&
+                        LegacyWorldNoise.Fbm(_seedPass, tx, ty, 14f, 2) > .38f) return LegacyGroundType.Cliff;
+                    return moist > .6f ? LegacyGroundType.Rocky : moist < .3f ? LegacyGroundType.Dune : LegacyGroundType.Dry;
+                case SurfaceBiomeId.CoralShores:
+                    if (local < .38f && elevation < .6f) return local < .35f ? LegacyGroundType.Water : LegacyGroundType.Sand;
+                    return moist < .5f ? LegacyGroundType.Sand : LegacyGroundType.Grass;
+                case SurfaceBiomeId.DeepMire: return local < .5f ? LegacyGroundType.Marsh : LegacyGroundType.Mud;
+                case SurfaceBiomeId.ForgottenRuins:
+                    return LegacyWorldNoise.Hash2(_seedOasis + 3, tx >> 3, ty >> 3) < .45f && moist < .6f ? LegacyGroundType.AncientFloor : LegacyGroundType.Grass;
+                case SurfaceBiomeId.WaterfallValley:
+                    if (Mathf.Abs(LegacyWorldNoise.Fbm(_seedCliff, tx, ty, 32f, 2) - .5f) < .022f &&
+                        LegacyWorldNoise.Fbm(_seedPass, tx, ty, 12f, 2) > .42f) return LegacyGroundType.Cliff;
+                    return moist > .55f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
+                case SurfaceBiomeId.StarfallFields: return moist > .6f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
+                case SurfaceBiomeId.GreenForest: return moist > .53f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
+                default: return moist > .53f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
+            }
+        }
+
+        private static string GetBiomeWaterType(SurfaceBiomeId biome)
+        {
+            switch (biome)
+            {
+                case SurfaceBiomeId.Desert:
+                case SurfaceBiomeId.RedCanyon: return "dry";
                 case SurfaceBiomeId.SnowyForest:
                 case SurfaceBiomeId.SnowyMountains:
-                case SurfaceBiomeId.Tundra: return LegacyGroundType.Snow;
+                case SurfaceBiomeId.Tundra: return "frozen";
                 case SurfaceBiomeId.Swamp:
-                case SurfaceBiomeId.DeepMire: return n < 0.5f ? LegacyGroundType.Mud : LegacyGroundType.Marsh;
-                case SurfaceBiomeId.RockyMountains: return LegacyGroundType.Rocky;
-                case SurfaceBiomeId.TropicalForest: return LegacyGroundType.Jungle;
-                case SurfaceBiomeId.Savanna: return n < 0.6f ? LegacyGroundType.Dry : LegacyGroundType.Grass;
-                case SurfaceBiomeId.Volcanic: return n < 0.58f ? LegacyGroundType.Basalt : LegacyGroundType.Ash;
-                case SurfaceBiomeId.MushroomForest:
-                case SurfaceBiomeId.LuminousForest: return LegacyGroundType.Mycelium;
-                case SurfaceBiomeId.Ashlands: return n < 0.55f ? LegacyGroundType.Ash : LegacyGroundType.Basalt;
-                case SurfaceBiomeId.RedCanyon: return n < 0.4f ? LegacyGroundType.Dry : n < 0.75f ? LegacyGroundType.Dune : LegacyGroundType.Rocky;
-                case SurfaceBiomeId.CoralShores: return n < 0.62f ? LegacyGroundType.Sand : LegacyGroundType.Grass;
-                case SurfaceBiomeId.ForgottenRuins: return n < 0.55f ? LegacyGroundType.AncientFloor : LegacyGroundType.Grass;
-                case SurfaceBiomeId.WaterfallValley: return n < 0.55f ? LegacyGroundType.Forest : LegacyGroundType.Grass;
-                default: return LegacyGroundType.Grass;
+                case SurfaceBiomeId.DeepMire: return "marsh";
+                case SurfaceBiomeId.Meadow:
+                case SurfaceBiomeId.BlossomValley:
+                case SurfaceBiomeId.CoralShores:
+                case SurfaceBiomeId.WaterfallValley: return "ponds";
+                case SurfaceBiomeId.Volcanic: return "lava";
+                default: return "normal";
             }
         }
 
