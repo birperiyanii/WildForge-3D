@@ -53,18 +53,7 @@ namespace WildForge.World
             _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
             _propertyBlock = new MaterialPropertyBlock();
             if (worldClock == null) worldClock = FindObjectOfType<WorldClock>();
-            _seedElevation = LegacyWorldNoise.DeriveSeed(worldSeed, "elev");
-            _seedMoisture = LegacyWorldNoise.DeriveSeed(worldSeed, "moist");
-            _seedContinent = LegacyWorldNoise.DeriveSeed(worldSeed, "continent");
-            _seedRiver = LegacyWorldNoise.DeriveSeed(worldSeed, "river");
-            _seedTemperature = LegacyWorldNoise.DeriveSeed(worldSeed, "temperature");
-            _seedRare = LegacyWorldNoise.DeriveSeed(worldSeed, "rare");
-            _seedHumidity = LegacyWorldNoise.DeriveSeed(worldSeed, "humidity");
-            _seedBiomeJitter = LegacyWorldNoise.DeriveSeed(worldSeed, "biome-jitter");
-            _seedOasis = LegacyWorldNoise.DeriveSeed(worldSeed, "oasis");
-            _seedCliff = LegacyWorldNoise.DeriveSeed(worldSeed, "cliff");
-            _seedPass = LegacyWorldNoise.DeriveSeed(worldSeed, "pass");
-            _seedObjects = LegacyWorldNoise.DeriveSeed(worldSeed, "objects");
+            RebuildSeedStreams();
 
             if (biomeCatalog == null)
             {
@@ -211,6 +200,42 @@ namespace WildForge.World
             var biome = biomeCatalog.Select(temperature, moisture, elevation, rare, worldSeed, cellX, cellZ);
             if (biome != null) _biomeCache[key] = biome;
             return biome;
+        }
+
+        public void SetWorldSeed(int seed)
+        {
+            if (worldSeed == seed) return;
+            worldSeed = seed;
+            RebuildSeedStreams();
+            _biomeCache.Clear();
+            if (_loaded.Count > 0)
+            {
+                foreach (var pair in _loaded)
+                {
+                    var filter = pair.Value != null ? pair.Value.GetComponent<MeshFilter>() : null;
+                    if (filter != null && filter.sharedMesh != null) Destroy(filter.sharedMesh);
+                    if (pair.Value != null) Destroy(pair.Value);
+                }
+                _loaded.Clear();
+                _lastCenter = new Vector2Int(int.MinValue, int.MinValue);
+                RefreshChunks(true);
+            }
+        }
+
+        private void RebuildSeedStreams()
+        {
+            _seedElevation = LegacyWorldNoise.DeriveSeed(worldSeed, "elev");
+            _seedMoisture = LegacyWorldNoise.DeriveSeed(worldSeed, "moist");
+            _seedContinent = LegacyWorldNoise.DeriveSeed(worldSeed, "continent");
+            _seedRiver = LegacyWorldNoise.DeriveSeed(worldSeed, "river");
+            _seedTemperature = LegacyWorldNoise.DeriveSeed(worldSeed, "temperature");
+            _seedRare = LegacyWorldNoise.DeriveSeed(worldSeed, "rare");
+            _seedHumidity = LegacyWorldNoise.DeriveSeed(worldSeed, "humidity");
+            _seedBiomeJitter = LegacyWorldNoise.DeriveSeed(worldSeed, "biome-jitter");
+            _seedOasis = LegacyWorldNoise.DeriveSeed(worldSeed, "oasis");
+            _seedCliff = LegacyWorldNoise.DeriveSeed(worldSeed, "cliff");
+            _seedPass = LegacyWorldNoise.DeriveSeed(worldSeed, "pass");
+            _seedObjects = LegacyWorldNoise.DeriveSeed(worldSeed, "objects");
         }
 
         private float GetElevation(float tileX, float tileZ)
