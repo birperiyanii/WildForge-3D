@@ -29,6 +29,7 @@ namespace WildForge.Survival
         [Min(0f)] public float hungerDrain = 0.025f;
         [Min(0f)] public float thirstDrain = 0.045f;
         [Min(0f)] public float idleEnergyRecovery = 0.018f;
+        [Min(0f)] public float movementEnergyDrain = 0.006f;
         [Min(0f)] public float starvationDamage = 0.45f;
         [Min(0f)] public float dehydrationDamage = 0.8f;
         [Min(0f)] public float naturalRecovery = 0.12f;
@@ -42,7 +43,9 @@ namespace WildForge.Survival
             thirst = Mathf.Max(0f, thirst - thirstDrain * dt);
 
             var controller = GetComponent<CharacterController>();
-            if (controller == null || controller.velocity.magnitude < 0.15f)
+            if (controller != null && controller.velocity.magnitude >= 0.15f)
+                energy = Mathf.Max(0f, energy - movementEnergyDrain * dt);
+            else
                 energy = Mathf.Min(100f, energy + idleEnergyRecovery * dt);
 
             if (hunger <= 0f) ApplyDamage(starvationDamage * dt);
@@ -63,6 +66,14 @@ namespace WildForge.Survival
         public void RestoreHealth(float amount)
         {
             if (amount > 0f && !IsDead) health = Mathf.Min(100f, health + amount);
+        }
+
+        public bool SpendEnergy(float amount)
+        {
+            if (amount <= 0f) return true;
+            if (energy < amount) return false;
+            energy -= amount;
+            return true;
         }
 
         public void Consume(float nutrition, float hydration, float energyRestore = 0f)
