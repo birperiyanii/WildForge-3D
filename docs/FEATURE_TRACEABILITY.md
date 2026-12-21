@@ -19,6 +19,7 @@ This document links every legacy feature family to its 3D implementation area an
 | Feature | 3D destination | Current status | Acceptance evidence still required |
 |---|---|---|---|
 | Seeded height sampling | World generation | In Progress | deterministic automated test |
+| Runtime biome classification and seeded biome-specific trees, stone deposits and forage | World generation and interaction | In Progress | Unity compile, deterministic placement, biome distribution, harvesting/consumption, chunk unload/reload and mobile performance tests |
 | Terrain mesh chunk creation | World runtime | In Progress | scene/play-mode test and seam test |
 | Bounded chunk streaming | Streaming | In Progress | travel/unload/reload test, profiling |
 | CharacterController movement | Player | In Progress | collision, slopes, mobile device test |
@@ -31,7 +32,7 @@ This document links every legacy feature family to its 3D implementation area an
 
 | Legacy feature family | Unity 3D subsystem | Acceptance requirements | Status |
 |---|---|---|---|
-| Infinite seeded world, 12 main + 12 special biomes, rivers, lakes, coasts, terrain variety | World generation, biome content, streaming | deterministic seed tests, natural transitions, biome distribution tests, chunk seam tests | Not Started |
+| Infinite seeded world, 12 main + 12 special biomes, rivers, lakes, coasts, terrain variety | World generation, biome content, streaming | deterministic seed tests, natural transitions, biome distribution tests, chunk seam tests | In Progress |
 | Five underground layers, caves, mines, ore veins, rails, elevators, hazards, treasures | Underground world, traversal, mining | layer transition, cave navigation, ore persistence, transport and hazard tests | Not Started |
 | Health, hunger, thirst, energy, nutrition, temperature, wetness, illness, injury, poisoning | Survival and status effects | rate/balance tests, treatment tests, save/load, co-op authority | Not Started |
 | Weather, day/night, sleep, shelter, campfire, seasonal climate | Time and environment | calendar determinism, environmental effect tests, save/load | Not Started |
