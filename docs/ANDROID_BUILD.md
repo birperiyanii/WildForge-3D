@@ -34,3 +34,9 @@ The first successful output will be an ARM64 debug-signed APK suitable for insta
 ## Build scope
 
 The build entry point creates a minimal bootstrap scene in the CI workspace, configures Android player settings, then runs the Unity Android build. The runtime bootstrap creates the initial test world. This does not imply that the full v1.0.0.3.3 feature set has already been implemented.
+
+## Automatic GitHub Release delivery
+
+After a successful build, the workflow also creates a GitHub prerelease tagged `v0.1.0-build.<run number>` and attaches the APK plus its SHA-256 checksum. No manual file upload is needed. The workflow needs `contents: write` permission for this release step.
+
+The workflow can be started from **Actions → WildForge Android APK → Run workflow** after the three Unity Personal license secrets have been configured. The first run is a validation build; it does not mean the full legacy feature set is complete.
