@@ -473,7 +473,8 @@ namespace WildForge.World
                 return moist > .55f ? LegacyGroundType.Ash : LegacyGroundType.Basalt;
             }
             if (elevation > .74f) return LegacyGroundType.Mountain;
-            if (elevation > .64f) return LegacyGroundType.Rocky;
+            var rockyThreshold = biome == SurfaceBiomeId.DenseForest ? .70f : biome == SurfaceBiomeId.AutumnForest ? .68f : .64f;
+            if (elevation > rockyThreshold) return LegacyGroundType.Rocky;
             switch (biome)
             {
                 case SurfaceBiomeId.Meadow: return moist > .66f ? LegacyGroundType.Grass : LegacyGroundType.Meadow;
