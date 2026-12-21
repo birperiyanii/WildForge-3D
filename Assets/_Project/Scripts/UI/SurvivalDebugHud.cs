@@ -1,5 +1,6 @@
 using UnityEngine;
 using WildForge.Survival;
+using WildForge.World;
 
 namespace WildForge.UI
 {
@@ -7,10 +8,12 @@ namespace WildForge.UI
     public sealed class SurvivalDebugHud : MonoBehaviour
     {
         private SurvivalVitals _vitals;
+        private WorldClock _clock;
 
         private void Awake()
         {
             _vitals = GetComponent<SurvivalVitals>();
+            _clock = FindFirstObjectByType<WorldClock>();
         }
 
         private void OnGUI()
@@ -22,7 +25,9 @@ namespace WildForge.UI
             GUI.color = new Color(0.025f, 0.03f, 0.035f, 0.82f);
             GUI.Box(panel, GUIContent.none);
             GUI.color = Color.white;
-            GUI.Label(new Rect(30f, 26f, 195f, 22f), "WILDFORGE // SURVIVAL");
+            GUI.Label(new Rect(30f, 26f, 195f, 22f), _clock == null
+                ? "WILDFORGE // SURVIVAL"
+                : $"DAY {_clock.dayNumber}  //  {_clock.TimeLabel}");
             DrawBar("HEALTH", _vitals.health, 52f);
             DrawBar("HUNGER", _vitals.hunger, 76f);
             DrawBar("THIRST", _vitals.thirst, 100f);
