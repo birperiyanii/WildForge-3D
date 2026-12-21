@@ -64,6 +64,7 @@ namespace WildForge.Items
             ["club"]=new("club","Ahşap Sopa","weapon",1,false,0,0,4,50),
             ["spear"]=new("spear","Ahşap Mızrak","weapon",1,false,0,0,6,40),
             ["wooden_bowl"]=new("wooden_bowl","Ahşap Kase","other",5),
+            ["manure"]=new("manure","Hayvan Gübresi","resource",30,true),
             ["torch"]=new("torch","Meşale","tool",1,false,0,0,1,240,"light"),
             ["miner_lantern"]=new("miner_lantern","Madenci Feneri","tool",1,false,0,0,1,900,"light"),
             ["recipe_scroll"]=new("recipe_scroll","Eski Tarif Parşömeni","other",5),
