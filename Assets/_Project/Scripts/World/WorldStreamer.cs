@@ -5,14 +5,24 @@ namespace WildForge.World
 {
     public sealed class WorldStreamer : MonoBehaviour
     {
+        [Header("Streaming")]
         [Min(8)] public int chunkSize = 24;
         [Range(8, 64)] public int resolution = 24;
         [Range(1, 6)] public int viewRadius = 2;
         [Min(0.001f)] public float noiseScale = 0.035f;
         public int worldSeed = 20261221;
         public Transform target;
+
+        [Header("Biomes")]
+        public BiomeCatalog biomeCatalog;
+        [Min(16f)] public float biomeRegionSize = 96f;
+        [Min(0.0001f)] public float climateNoiseScale = 0.0014f;
+
         private readonly Dictionary<Vector2Int, GameObject> _loaded = new();
+        private readonly Dictionary<Vector2Int, BiomeDefinition> _biomeCache = new();
         private Material _terrainMaterial;
+        private BiomeCatalog _runtimeBiomeCatalog;
+        private bool _ownsRuntimeCatalog;
         private Vector2Int _lastCenter = new(int.MinValue, int.MinValue);
 
         private void Awake()
@@ -21,7 +31,14 @@ namespace WildForge.World
                 ? Shader.Find("Standard")
                 : Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = new Color(0.34f, 0.48f, 0.27f) };
+            _terrainMaterial = new Material(shader) { name = "Runtime Terrain Material", color = Color.white };
+
+            if (biomeCatalog == null)
+            {
+                _runtimeBiomeCatalog = BiomeCatalog.CreateRuntimeDefaults();
+                biomeCatalog = _runtimeBiomeCatalog;
+                _ownsRuntimeCatalog = true;
+            }
         }
 
         private void Start()
@@ -40,6 +57,30 @@ namespace WildForge.World
         }
 
         public float GetSurfaceHeight(float worldX, float worldZ) => SampleHeight(worldX, worldZ);
+
+        public BiomeDefinition GetBiomeAt(float worldX, float worldZ)
+        {
+            if (biomeCatalog == null) return null;
+            var regionX = Mathf.FloorToInt(worldX / biomeRegionSize);
+            var regionZ = Mathf.FloorToInt(worldZ / biomeRegionSize);
+            var key = new Vector2Int(regionX, regionZ);
+            if (_biomeCache.TryGetValue(key, out var cached)) return cached;
+
+            var sampleX = (regionX + 0.5f) * biomeRegionSize;
+            var sampleZ = (regionZ + 0.5f) * biomeRegionSize;
+            var seedA = (worldSeed & 0xffff) * 0.00113f;
+            var seedB = ((worldSeed >> 16) & 0xffff) * 0.00171f;
+            var temperature = Mathf.PerlinNoise((sampleX + seedA) * climateNoiseScale, (sampleZ - seedB) * climateNoiseScale);
+            var moisture = Mathf.PerlinNoise((sampleX - seedB + 1731f) * climateNoiseScale, (sampleZ + seedA - 927f) * climateNoiseScale);
+            var elevation = SampleHeight(sampleX, sampleZ);
+            var biome = biomeCatalog.Select(temperature, moisture, elevation, worldSeed, regionX, regionZ);
+
+            if (biome == null && biomeCatalog.SurfaceBiomes.Count > 0)
+                biome = biomeCatalog.SurfaceBiomes[0];
+
+            _biomeCache.Add(key, biome);
+            return biome;
+        }
 
         private Vector2Int WorldToChunk(Vector3 position) =>
             new(Mathf.FloorToInt(position.x / chunkSize), Mathf.FloorToInt(position.z / chunkSize));
@@ -66,6 +107,8 @@ namespace WildForge.World
                 var chunk = _loaded[coordinate];
                 var filter = chunk.GetComponent<MeshFilter>();
                 if (filter != null && filter.sharedMesh != null) Destroy(filter.sharedMesh);
+                var renderer = chunk.GetComponent<MeshRenderer>();
+                if (renderer != null && renderer.sharedMaterial != _terrainMaterial) Destroy(renderer.sharedMaterial);
                 Destroy(chunk);
                 _loaded.Remove(coordinate);
             }
@@ -79,7 +122,13 @@ namespace WildForge.World
             var filter = chunk.AddComponent<MeshFilter>();
             var renderer = chunk.AddComponent<MeshRenderer>();
             var collider = chunk.AddComponent<MeshCollider>();
-            renderer.sharedMaterial = _terrainMaterial;
+            var biome = GetBiomeAt((coordinate.x + 0.5f) * chunkSize, (coordinate.y + 0.5f) * chunkSize);
+            var chunkMaterial = new Material(_terrainMaterial)
+            {
+                name = $"TerrainMaterial_{coordinate.x}_{coordinate.y}",
+                color = biome != null ? biome.MapColor : new Color(0.34f, 0.48f, 0.27f)
+            };
+            renderer.sharedMaterial = chunkMaterial;
             var mesh = BuildMesh(coordinate);
             filter.sharedMesh = mesh;
             collider.sharedMesh = mesh;
@@ -101,6 +150,9 @@ namespace WildForge.World
                 var worldX = offsetX + (float)x / resolution * chunkSize;
                 var worldZ = offsetZ + (float)z / resolution * chunkSize;
                 var height = SampleHeight(worldX, worldZ);
+                var biome = GetBiomeAt(worldX, worldZ);
+                if (biome != null && biome.Id == SurfaceBiomeId.Mountains)
+                    height += Mathf.PerlinNoise(worldX * noiseScale * 1.8f, worldZ * noiseScale * 1.8f) * 2.4f;
                 vertices[index] = new Vector3((float)x / resolution * chunkSize, height, (float)z / resolution * chunkSize);
                 uvs[index] = new Vector2((float)x / resolution, (float)z / resolution);
             }
@@ -148,7 +200,17 @@ namespace WildForge.World
 
         private void OnDestroy()
         {
+            foreach (var chunk in _loaded.Values)
+            {
+                if (chunk == null) continue;
+                var filter = chunk.GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null) Destroy(filter.sharedMesh);
+                var renderer = chunk.GetComponent<MeshRenderer>();
+                if (renderer != null && renderer.sharedMaterial != null && renderer.sharedMaterial != _terrainMaterial)
+                    Destroy(renderer.sharedMaterial);
+            }
             if (_terrainMaterial != null) Destroy(_terrainMaterial);
+            if (_ownsRuntimeCatalog && _runtimeBiomeCatalog != null) Destroy(_runtimeBiomeCatalog);
         }
     }
 }
