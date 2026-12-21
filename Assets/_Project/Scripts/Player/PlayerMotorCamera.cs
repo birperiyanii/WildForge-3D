@@ -22,16 +22,19 @@ namespace WildForge.Player
         private float _pitch = 12f;
         private bool _firstPerson = true;
         private Transform _cameraPivot;
+        private Renderer _bodyRenderer;
         public bool IsFirstPerson => _firstPerson;
 
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _bodyRenderer = GetComponent<Renderer>();
             _cameraPivot = new GameObject("CameraPivot").transform;
             _cameraPivot.SetParent(transform, false);
             if (playerCamera == null)
             {
                 var cameraObject = new GameObject("PlayerCamera");
+                cameraObject.transform.SetParent(transform, false);
                 playerCamera = cameraObject.AddComponent<Camera>();
                 cameraObject.AddComponent<AudioListener>();
             }
@@ -50,6 +53,7 @@ namespace WildForge.Player
         private void LateUpdate()
         {
             if (playerCamera == null) return;
+            if (_bodyRenderer != null) _bodyRenderer.enabled = !_firstPerson;
             _cameraPivot.position = transform.position + Vector3.up * (_firstPerson ? firstPersonHeight : thirdPersonHeight);
             var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             var desired = _firstPerson ? _cameraPivot.position : _cameraPivot.position - rotation * Vector3.forward * thirdPersonDistance;
