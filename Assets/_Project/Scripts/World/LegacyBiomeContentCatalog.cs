@@ -177,6 +177,36 @@ new(SurfaceBiomeId.Tundra, LegacyGroundType.Snow,"snow_rock",.03f),
             new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Meadow,"tall_grass",.06f), new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Meadow,"rock",.01f),
             new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Grass,"crystal_rock",.008f), new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Grass,"tall_grass",.07f),
             new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Grass,"tree",.01f), new(SurfaceBiomeId.StarfallFields, LegacyGroundType.Grass,"boulder",.008f)
+
+            // Original shared grass-floor flora for the corresponding surface biomes
+            new(SurfaceBiomeId.Meadow, LegacyGroundType.Grass,"tree",.03f), new(SurfaceBiomeId.Meadow, LegacyGroundType.Grass,"flower_yellow",.02f),
+            new(SurfaceBiomeId.Meadow, LegacyGroundType.Grass,"tall_grass",.08f), new(SurfaceBiomeId.Meadow, LegacyGroundType.Grass,"bush",.02f),
+            new(SurfaceBiomeId.Meadow, LegacyGroundType.Grass,"pebble",.01f),
+            new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"tall_grass",.1f), new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"tree",.02f),
+            new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"bush",.02f), new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"rock",.008f),
+            new(SurfaceBiomeId.Savanna, LegacyGroundType.Grass,"pebble",.01f),
+            new(SurfaceBiomeId.BlossomValley, LegacyGroundType.Grass,"flower_yellow",.04f), new(SurfaceBiomeId.BlossomValley, LegacyGroundType.Grass,"fruit_bush",.02f),
+            new(SurfaceBiomeId.BlossomValley, LegacyGroundType.Grass,"tree",.03f), new(SurfaceBiomeId.BlossomValley, LegacyGroundType.Grass,"tall_grass",.06f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"palm",.04f), new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"fruit_bush",.015f),
+            new(SurfaceBiomeId.CoralShores, LegacyGroundType.Grass,"tall_grass",.05f),
+            new(SurfaceBiomeId.DeepMire, LegacyGroundType.Grass,"swamp_tree",.05f), new(SurfaceBiomeId.DeepMire, LegacyGroundType.Grass,"reeds",.04f),
+            new(SurfaceBiomeId.DeepMire, LegacyGroundType.Grass,"tall_grass",.05f),
+            new(SurfaceBiomeId.ForgottenRuins, LegacyGroundType.Grass,"tall_grass",.07f), new(SurfaceBiomeId.ForgottenRuins, LegacyGroundType.Grass,"tree",.03f),
+            new(SurfaceBiomeId.ForgottenRuins, LegacyGroundType.Grass,"ancient_pillar",.008f), new(SurfaceBiomeId.ForgottenRuins, LegacyGroundType.Grass,"bush",.02f),
+            new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"tree",.04f), new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"tall_grass",.07f),
+            new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"flower_blue",.02f), new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"bush",.02f),
+            new(SurfaceBiomeId.WaterfallValley, LegacyGroundType.Grass,"reeds",.01f),
+
+            // Snowy Mountains has its own source probabilities, distinct from Snowy Forest
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"snow_rock",.05f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"pine_snow",.025f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"boulder",.02f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"pebble",.01f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Snow,"cave_entrance",.0006f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Rocky,"snow_rock",.1f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Rocky,"boulder",.05f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Rocky,"pebble",.02f),
+            new(SurfaceBiomeId.SnowyMountains, LegacyGroundType.Rocky,"cave_entrance",.001f),
         };
 
         public static bool TryPick(SurfaceBiomeId biome, LegacyGroundType ground, float roll, out string kind)
