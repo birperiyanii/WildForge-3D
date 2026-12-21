@@ -221,7 +221,7 @@ namespace WildForge.World
             if (biome == null) return;
             var seed = unchecked(worldSeed * 486187739 ^ coordinate.x * 16777619 ^ coordinate.y * 374761393);
             var random = new System.Random(seed);
-            int treeCount = 0, rockCount = 0, bushCount = 0;
+            int treeCount = 0, rockCount = 0, bushCount = 0, waterCount = 0;
             string treeName = "Tree";
             Color trunkColor = new Color(0.30f, 0.19f, 0.10f);
             Color leafColor = new Color(0.18f, 0.42f, 0.16f);
@@ -239,8 +239,8 @@ namespace WildForge.World
                 case SurfaceBiomeId.Tundra: treeCount=1; rockCount=4; treeName="Hardy Pine"; leafColor=new Color(0.29f,0.39f,0.35f); break;
                 case SurfaceBiomeId.Snowfield: treeCount=1; rockCount=3; treeName="Snow Pine"; leafColor=new Color(0.55f,0.68f,0.67f); break;
                 case SurfaceBiomeId.Mountains: treeCount=1; rockCount=7; treeName="Mountain Pine"; break;
-                case SurfaceBiomeId.Swamp: treeCount=5; rockCount=1; bushCount=4; treeName="Swamp Tree"; trunkColor=new Color(0.20f,0.22f,0.13f); leafColor=new Color(0.24f,0.34f,0.17f); break;
-                case SurfaceBiomeId.Jungle: treeCount=8; rockCount=2; bushCount=5; treeName="Jungle Tree"; leafColor=new Color(0.08f,0.35f,0.13f); break;
+                case SurfaceBiomeId.Swamp: treeCount=5; rockCount=1; bushCount=4; waterCount=2; treeName="Swamp Tree"; trunkColor=new Color(0.20f,0.22f,0.13f); leafColor=new Color(0.24f,0.34f,0.17f); break;
+                case SurfaceBiomeId.Jungle: treeCount=8; rockCount=2; bushCount=5; waterCount=1; treeName="Jungle Tree"; leafColor=new Color(0.08f,0.35f,0.13f); break;
                 case SurfaceBiomeId.BambooForest: treeCount=9; rockCount=1; treeName="Bamboo"; trunkColor=new Color(0.35f,0.52f,0.18f); leafColor=new Color(0.25f,0.48f,0.15f); break;
                 case SurfaceBiomeId.AutumnForest: treeCount=6; rockCount=2; bushCount=2; treeName="Autumn Tree"; leafColor=new Color(0.72f,0.30f,0.08f); break;
                 case SurfaceBiomeId.FlowerFields: treeCount=1; rockCount=1; bushCount=7; break;
@@ -250,7 +250,7 @@ namespace WildForge.World
                 case SurfaceBiomeId.AncientRuins: treeCount=2; rockCount=5; bushCount=2; treeName="Ancient Tree"; break;
                 case SurfaceBiomeId.Ashlands: treeCount=1; rockCount=6; treeName="Burnt Tree"; trunkColor=new Color(0.18f,0.16f,0.15f); leafColor=new Color(0.25f,0.22f,0.19f); break;
                 case SurfaceBiomeId.FrozenWastes: treeCount=1; rockCount=5; treeName="Frozen Pine"; leafColor=new Color(0.42f,0.57f,0.62f); break;
-                case SurfaceBiomeId.Oasis: treeCount=4; bushCount=4; treeName="Palm Tree"; trunkColor=new Color(0.48f,0.34f,0.17f); leafColor=new Color(0.18f,0.43f,0.20f); break;
+                case SurfaceBiomeId.Oasis: treeCount=4; bushCount=4; waterCount=3; treeName="Palm Tree"; trunkColor=new Color(0.48f,0.34f,0.17f); leafColor=new Color(0.18f,0.43f,0.20f); break;
             }
             var min=1.5f; var max=Mathf.Max(min+0.1f,chunkSize-1.5f);
             for(var i=0;i<treeCount;i++)
@@ -263,13 +263,19 @@ namespace WildForge.World
             {
                 var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
-                CreateRock(chunk.transform,x,z,random,ResourceId(coordinate,"rock",i));
+                CreateRock(chunk.transform,x,z,random,biome.Id,ResourceId(coordinate,"rock",i));
             }
             for(var i=0;i<bushCount;i++)
             {
                 var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
                 CreateForage(chunk.transform,x,z,biome.Id,ResourceId(coordinate,"forage",i));
+            }
+            for(var i=0;i<waterCount;i++)
+            {
+                var x=coordinate.x*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
+                var z=coordinate.y*chunkSize+Mathf.Lerp(min,max,(float)random.NextDouble());
+                CreateWaterSource(chunk.transform,x,z,ResourceId(coordinate,"water",i));
             }
         }
 
@@ -296,18 +302,31 @@ namespace WildForge.World
             ApplyColor(crown.GetComponent<Renderer>(),leafColor);
         }
 
-        private void CreateRock(Transform parent,float x,float z,System.Random random,string resourceId)
+        private void CreateRock(Transform parent,float x,float z,System.Random random,SurfaceBiomeId biomeId,string resourceId)
         {
             if (IsResourceDepleted(resourceId)) return;
             var size=Mathf.Lerp(0.55f,1.35f,(float)random.NextDouble());
             var surface=GetSurfaceHeight(x,z);
-            var rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            rock.name="Stone Deposit"; rock.transform.SetParent(parent,true);
+            var itemId="stone"; var label="Stone Deposit"; var color=new Color(0.43f,0.44f,0.46f);
+            var shape=PrimitiveType.Sphere;
+            switch(biomeId)
+            {
+                case SurfaceBiomeId.CrystalGrove: itemId="crystal"; label="Crystal Cluster"; color=new Color(0.28f,0.78f,0.91f); shape=PrimitiveType.Cube; break;
+                case SurfaceBiomeId.VolcanicWastes:
+                case SurfaceBiomeId.Ashlands: itemId="obsidian"; label="Obsidian Deposit"; color=new Color(0.16f,0.13f,0.15f); break;
+                case SurfaceBiomeId.FrozenWastes:
+                case SurfaceBiomeId.Snowfield: itemId="ice"; label="Ice Deposit"; color=new Color(0.55f,0.78f,0.88f); shape=PrimitiveType.Cube; break;
+                case SurfaceBiomeId.AncientRuins: itemId="ancient_stone"; label="Ancient Stone"; color=new Color(0.57f,0.52f,0.42f); break;
+                case SurfaceBiomeId.Desert: itemId="sandstone"; label="Sandstone"; color=new Color(0.72f,0.57f,0.34f); break;
+            }
+            var rock=GameObject.CreatePrimitive(shape);
+            rock.name=label; rock.transform.SetParent(parent,true);
             rock.transform.position=new Vector3(x,surface+size*0.34f,z);
             rock.transform.localScale=new Vector3(size*1.2f,size*0.75f,size);
-            ApplyColor(rock.GetComponent<Renderer>(),new Color(0.43f,0.44f,0.46f));
+            if(shape==PrimitiveType.Cube) rock.transform.rotation=Quaternion.Euler(12f,31f,8f);
+            ApplyColor(rock.GetComponent<Renderer>(),color);
             var harvest=rock.AddComponent<HarvestableNode>();
-            harvest.itemId="stone"; harvest.yield=3; harvest.hitsRequired=3; harvest.displayName="Stone Deposit";
+            harvest.itemId=itemId; harvest.yield=3; harvest.hitsRequired=3; harvest.displayName=label;
             harvest.persistentId=resourceId; harvest.worldStreamer=this;
         }
 
@@ -323,6 +342,20 @@ namespace WildForge.World
             var food=bush.AddComponent<ConsumableNode>();
             food.displayName=bush.name; food.nutrition=mushroom?8f:12f; food.hydration=2f; food.usesRemaining=3;
             food.persistentId=resourceId; food.worldStreamer=this;
+        }
+
+
+        private void CreateWaterSource(Transform parent,float x,float z,string resourceId)
+        {
+            if(IsResourceDepleted(resourceId)) return;
+            var water=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            water.name="Fresh Water"; water.transform.SetParent(parent,true);
+            water.transform.position=new Vector3(x,GetSurfaceHeight(x,z)+0.08f,z);
+            water.transform.localScale=new Vector3(1.7f,0.06f,1.7f);
+            ApplyColor(water.GetComponent<Renderer>(),new Color(0.12f,0.48f,0.72f,0.82f));
+            var source=water.AddComponent<ConsumableNode>();
+            source.displayName="Fresh Water"; source.hydration=22f; source.usesRemaining=6;
+            source.persistentId=resourceId; source.worldStreamer=this;
         }
 
         private void ApplyColor(Renderer renderer,Color color)
