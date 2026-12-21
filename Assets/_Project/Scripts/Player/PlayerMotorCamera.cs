@@ -84,7 +84,9 @@ namespace WildForge.Player
 
         private void ReadMovement()
         {
-            var input = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
+            var input = Application.isMobilePlatform ? MobileTouchControls.Move :
+                new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical"));
+            input = Vector2.ClampMagnitude(input, 1f);
             var direction = (transform.right * input.x + transform.forward * input.y) * moveSpeed;
             if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
             if (_controller.isGrounded && (UnityEngine.Input.GetButtonDown("Jump") || MobileTouchControls.JumpPressed))
