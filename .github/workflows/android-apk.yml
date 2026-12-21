@@ -67,6 +67,9 @@ jobs:
         run: |
           test -s build/Android/WildForge-0.1.0.apk
           file build/Android/WildForge-0.1.0.apk
+          unzip -t build/Android/WildForge-0.1.0.apk
+          unzip -l build/Android/WildForge-0.1.0.apk | grep -q 'lib/arm64-v8a/libil2cpp.so'
+          unzip -l build/Android/WildForge-0.1.0.apk | grep -q 'assets/bin/Data/Managed/Metadata/global-metadata.dat'
           sha256sum build/Android/WildForge-0.1.0.apk
 
       - name: Upload installable APK
