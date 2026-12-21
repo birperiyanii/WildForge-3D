@@ -6,6 +6,7 @@ using WildForge.Items;
 using WildForge.Crafting;
 using WildForge.Survival;
 using WildForge.World;
+using WildForge.Farming;
 
 namespace WildForge.Save
 {
@@ -22,6 +23,7 @@ namespace WildForge.Save
         public List<string> depletedWorldResources = new List<string>();
         public List<ResourceRegrowSnapshot> resourceRegrowth = new List<ResourceRegrowSnapshot>();
         public CraftingSnapshot crafting;
+        public FarmingSnapshot farming;
     }
 
     public static class LocalSaveService
@@ -47,7 +49,8 @@ namespace WildForge.Save
                     worldSeed = streamer != null ? streamer.worldSeed : 0,
                     depletedWorldResources = streamer != null ? streamer.CaptureDepletedResources() : new List<string>(),
                     resourceRegrowth = streamer != null ? streamer.CaptureResourceRegrowth() : new List<ResourceRegrowSnapshot>(),
-                    crafting = player.GetComponent<PlayerCrafting>() != null ? player.GetComponent<PlayerCrafting>().Capture() : null
+                    crafting = player.GetComponent<PlayerCrafting>() != null ? player.GetComponent<PlayerCrafting>().Capture() : null,
+                    farming = player.GetComponent<FarmingSystem>() != null ? player.GetComponent<FarmingSystem>().Capture() : null
                 };
                 File.WriteAllText(TemporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) File.Copy(SavePath, BackupPath, true);
@@ -93,6 +96,8 @@ namespace WildForge.Save
                     inventory.Restore(data.inventory);
                     var crafting = player.GetComponent<PlayerCrafting>();
                     if (crafting != null) crafting.Restore(data.crafting);
+                    var farming = player.GetComponent<FarmingSystem>();
+                    if (farming != null) farming.Restore(data.farming);
                     if (vitals != null) vitals.Restore(data.survival);
                     if (clock != null) clock.Restore(data.worldClock);
                     if (streamer != null)
