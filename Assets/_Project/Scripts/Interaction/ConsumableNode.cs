@@ -13,6 +13,8 @@ namespace WildForge.Interaction
         public string displayName = "Consumable";
         [HideInInspector] public string persistentId;
         [HideInInspector] public WorldStreamer worldStreamer;
+        [HideInInspector] public string sourceKind;
+        [HideInInspector] public float regrowSeconds = -1f;
 
         public bool TryConsume(SurvivalVitals vitals)
         {
@@ -21,7 +23,7 @@ namespace WildForge.Interaction
             usesRemaining--;
             if (usesRemaining <= 0)
             {
-                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId);
+                if (worldStreamer != null) worldStreamer.MarkResourceDepleted(persistentId, sourceKind, regrowSeconds, transform.position);
                 Destroy(gameObject);
             }
             return true;
