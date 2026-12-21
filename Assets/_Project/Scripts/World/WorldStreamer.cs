@@ -187,7 +187,7 @@ namespace WildForge.World
             var mesh = BuildMesh(coordinate);
             filter.sharedMesh = mesh;
             collider.sharedMesh = mesh;
-            SpawnBiomeResources(coordinate, chunk, biome);
+            SpawnBiomeResources(coordinate, chunk);
             _loaded.Add(coordinate, chunk);
         }
 
@@ -243,23 +243,25 @@ namespace WildForge.World
         }
 
 
-        private void SpawnBiomeResources(Vector2Int coordinate, GameObject chunk, BiomeDefinition biome)
+        private void SpawnBiomeResources(Vector2Int coordinate, GameObject chunk)
         {
-            if (biome == null) return;
-            var seed = unchecked(worldSeed * 486187739 ^ coordinate.x * 16777619 ^ coordinate.y * 374761393);
-            var random = new System.Random(seed);
             const int cellsPerAxis = 16;
             var cellSize = (float)chunkSize / cellsPerAxis;
             for (var z = 0; z < cellsPerAxis; z++)
             for (var x = 0; x < cellsPerAxis; x++)
             {
-                var worldX = coordinate.x * chunkSize + (x + 0.5f) * cellSize;
-                var worldZ = coordinate.y * chunkSize + (z + 0.5f) * cellSize;
+                var worldX = coordinate.x * chunkSize + (x + .5f) * cellSize;
+                var worldZ = coordinate.y * chunkSize + (z + .5f) * cellSize;
+                var biome = GetBiomeAt(worldX, worldZ);
+                if (biome == null) continue;
                 var ground = GetLegacyGroundType(biome.Id, worldX, worldZ);
-                if (!LegacyBiomeContentCatalog.TryPick(biome.Id, ground, (float)random.NextDouble(), out var kind))
-                    continue;
-                var resourceId = $"{worldSeed}:{coordinate.x}:{coordinate.y}:{x}:{z}:{kind}";
-                SpawnLegacyFlora(chunk.transform, worldX, worldZ, kind, resourceId, random);
+                var tileX = Mathf.FloorToInt(worldX / TileSize);
+                var tileZ = Mathf.FloorToInt(worldZ / TileSize);
+                var roll = LegacyWorldNoise.Hash2(_seedObjects, tileX, tileZ);
+                if (!LegacyBiomeContentCatalog.TryPick(biome.Id, ground, roll, out var kind)) continue;
+                var resourceId = "g:" + tileX + ":" + tileZ;
+                var randomSeed = unchecked((int)(roll * 2147483647f));
+                SpawnLegacyFlora(chunk.transform, worldX, worldZ, kind, resourceId, new System.Random(randomSeed));
             }
         }
 
