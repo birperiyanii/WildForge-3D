@@ -1,6 +1,12 @@
 # WildForge 3D
 
-A standalone 3D open-world sandbox survival project. This repository is independent of the legacy `WildForge-Survival` Android/Kivy project; no legacy files, releases, or commit history are modified.
+A standalone 3D Unity adaptation of the complete WildForge Survival feature set.
+
+## Authoritative feature baseline
+
+The complete feature and behavior baseline is the immutable legacy tag **WildForge-Survival v1.0.0.3.3**. WildForge 3D preserves and adapts all existing player-facing features; it is not a reduced survival prototype. The new project reimplements them for 3D gameplay, Unity architecture, Android performance, and up to four players.
+
+Read [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md) first. It records the full feature inventory, adaptation rules, multiplayer expansion, and known source limitations.
 
 ## Project baseline
 
@@ -10,26 +16,32 @@ A standalone 3D open-world sandbox survival project. This repository is independ
 - **Primary platform:** Android
 - **Language:** C#
 - **Camera:** switchable first-person / third-person
-- **World:** seeded procedural terrain streamed in chunks
-- **Multiplayer target:** up to 4 players; networking is planned, not part of the first playable prototype
+- **World:** seeded procedural 3D world, chunk streaming, persistent world edits
+- **Multiplayer target:** up to 4 players
+- **Single-player:** playable offline
 
-## Current status
+## Important repository boundary
 
-This is the project foundation, not a finished game build. The initial milestone is a small, testable forest prototype: player movement, camera switching, terrain, resource gathering, inventory, and local persistence.
+- This repository is the independent 3D implementation.
+- The legacy `WildForge-Survival` repository, tags, releases, and APKs remain unchanged.
+- Legacy code and documents may be inspected as behavioral references; the Python/Kivy renderer is not a runtime dependency.
+- Do not copy third-party code/assets without reviewing provenance and licenses.
+- Do not label placeholder systems or design documents as implemented gameplay.
 
-See [Game Design](docs/GAME_DESIGN.md), [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md), and [Roadmap](docs/ROADMAP.md).
+## Development status
+
+The current commit establishes project documentation and the Unity package/editor baseline. It is **not yet a playable game or APK**. Development milestones will be ordered by system dependencies, but the full legacy feature set remains the target.
+
+See:
+- [Game Design](docs/GAME_DESIGN.md)
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Legacy Feature Adaptation Register](docs/LEGACY_FEATURE_ADAPTATION.md)
 
 ## Opening the project
 
 1. Install Unity Hub and Unity Editor **6000.7.0f1**.
-2. Include **Android Build Support**, Android SDK & NDK Tools, and OpenJDK in the Unity installation.
+2. Include Android Build Support, Android SDK & NDK Tools, and OpenJDK.
 3. Clone this repository and open its root folder in Unity Hub.
 4. Allow Unity Package Manager to resolve packages.
-5. Open the setup instructions in the project documentation before creating the first scene.
-
-## Repository boundaries
-
-- This repository is the 3D successor project only.
-- The legacy `WildForge-Survival` repository remains untouched.
-- Do not copy third-party project code into this repository. Review licenses and provenance before adopting any external dependency or asset.
-- Generated Unity folders such as `Library/`, `Temp/`, and build outputs are excluded from version control.
+5. Follow the implementation and setup notes in the docs before creating or modifying scenes.
